@@ -1,100 +1,129 @@
-# Lovelace config of the "Rocky" dashboard (url dashboard-rocky, storage mode).
+# Lovelace view "Rocky": tab in the default dashboard (Übersicht) and sole view of
+# dashboard-rocky. Styles copied from the Übersicht cards (card-mod, light/dark variables).
 # Paste via dashboard → ⋮ → Edit → ⋮ → Raw configuration editor. See docs/rocky.md.
 title: Rocky
-views:
-  - title: Rocky
-    path: rocky
-    icon: mdi:robot-vacuum
-    type: sections
-    max_columns: 3
-    sections:
-      - type: grid
-        cards:
-          - type: heading
-            heading: Karte
-          - type: picture-entity
-            entity: image.qrevo_s_pro_series_map_0
-            show_name: false
-            show_state: false
-            grid_options:
-              columns: full
-      - type: grid
-        cards:
-          - type: heading
-            heading: Status
-          - type: tile
-            entity: vacuum.qrevo_s_pro_series
-            name: Rocky
-            features:
-              - type: vacuum-commands
-                commands: [start_pause, stop, return_home, locate]
-            grid_options:
-              columns: full
-          - type: tile
-            entity: sensor.qrevo_s_pro_series_status
-            name: Status
-          - type: tile
-            entity: sensor.qrevo_s_pro_series_batterie
-            name: Akku
-          - type: tile
-            entity: sensor.qrevo_s_pro_series_reinigungsfortschritt
-            name: Fortschritt
-          - type: tile
-            entity: sensor.qrevo_s_pro_series_aktueller_raum
-            name: Raum
-          - type: tile
-            entity: sensor.qrevo_s_pro_series_staubsauger_fehler
-            name: Fehler
-          - type: tile
-            entity: sensor.qrevo_s_pro_series_dock_ladestation_fehler
-            name: Station
-          - type: tile
-            entity: binary_sensor.qrevo_s_pro_series_dock_frischwassertank
-            name: Frischwasser
-          - type: tile
-            entity: binary_sensor.qrevo_s_pro_series_dock_schmutzwassertank
-            name: Schmutzwasser
-      - type: grid
-        cards:
-          - type: heading
-            heading: Esstisch & Wohnung
-          - &run
-            type: button
-            entity: script.esstisch_saugen
-            tap_action:
-              action: toggle
-            grid_options:
-              columns: 6
-              rows: 2
-          - <<: *run
-            entity: script.esstisch_wischen
-          - <<: *run
-            entity: script.wohnung_saugen
-          - <<: *run
-            entity: script.wohnung_wischen
-          - type: heading
-            heading: Räume
-          - <<: *run
-            entity: script.kuche_saugen
-          - <<: *run
-            entity: script.kuche_wischen
-          - <<: *run
-            entity: script.wohnzimmer_saugen
-          - <<: *run
-            entity: script.wohnzimmer_wischen
-          - <<: *run
-            entity: script.flur_saugen
-          - <<: *run
-            entity: script.flur_wischen
-          - <<: *run
-            entity: script.bad_saugen
-          - <<: *run
-            entity: script.bad_wischen
-          - <<: *run
-            entity: script.kinderzimmer_saugen
-          - <<: *run
-            entity: script.kinderzimmer_wischen
-          - <<: *run
-            entity: script.schlafzimmer_saugen
-          - <<: *run
-            entity: script.schlafzimmer_wischen
+path: rocky
+icon: mdi:robot-vacuum
+type: sections
+max_columns: 3
+sections:
+  - type: grid
+    cards:
+      - &heading
+        type: heading
+        heading: Karte
+        card_mod:
+          style:
+            .: "ha-card { --d-paper: #F4F7F6; --d-text: #1F2E36; --d-muted: #7A878D; --d-line: #CFD8D5; --d-seagrass: #3F7563; --d-amber: #D9952B; --d-signal: #C2412F; --d-now-bg: #1F2E36; --d-now-muted: #B9C6CB; --d-now-alert: #F0B3A8; } @media (prefers-color-scheme: dark) { ha-card { --d-paper: #1A2429; --d-text: #E3EAE8; --d-muted: #93A1A7; --d-line: #2E3B42; --d-seagrass: #6FAE97; --d-amber: #E8A93F; --d-signal: #E5735F; --d-now-bg: #0E1518; --d-now-muted: #93A1A7; --d-now-alert: #F0B3A8; } } ha-card { font-family: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', var(--ha-font-family-body, sans-serif); --ha-font-family-body: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', var(--ha-font-family-body, sans-serif); --mdc-typography-font-family: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', var(--ha-font-family-body, sans-serif); color: var(--d-text); --primary-text-color: var(--d-text); --secondary-text-color: var(--d-muted); font-variant-numeric: tabular-nums; background: none; border: none; box-shadow: none; } .title { font-size: 1.15rem; font-weight: 600; }"
+      - type: picture-entity
+        entity: image.qrevo_s_pro_series_map_0
+        show_name: false
+        show_state: false
+        grid_options:
+          columns: full
+        card_mod: &card
+          style:
+            .: "ha-card { --d-paper: #F4F7F6; --d-text: #1F2E36; --d-muted: #7A878D; --d-line: #CFD8D5; --d-seagrass: #3F7563; --d-amber: #D9952B; --d-signal: #C2412F; --d-now-bg: #1F2E36; --d-now-muted: #B9C6CB; --d-now-alert: #F0B3A8; } @media (prefers-color-scheme: dark) { ha-card { --d-paper: #1A2429; --d-text: #E3EAE8; --d-muted: #93A1A7; --d-line: #2E3B42; --d-seagrass: #6FAE97; --d-amber: #E8A93F; --d-signal: #E5735F; --d-now-bg: #0E1518; --d-now-muted: #93A1A7; --d-now-alert: #F0B3A8; } } ha-card { font-family: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', var(--ha-font-family-body, sans-serif); --ha-font-family-body: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', var(--ha-font-family-body, sans-serif); --mdc-typography-font-family: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', var(--ha-font-family-body, sans-serif); color: var(--d-text); --primary-text-color: var(--d-text); --secondary-text-color: var(--d-muted); font-variant-numeric: tabular-nums; background: var(--d-paper); border: 1px solid var(--d-line); box-shadow: none; border-radius: 14px; }"
+  - type: grid
+    cards:
+      - <<: *heading
+        heading: Status
+      - type: tile
+        entity: vacuum.qrevo_s_pro_series
+        name: Rocky
+        color: var(--d-seagrass)
+        features:
+          - type: vacuum-commands
+            commands: [start_pause, stop, return_home, locate]
+        grid_options:
+          columns: full
+        card_mod: *card
+      - &info
+        type: tile
+        entity: sensor.qrevo_s_pro_series_status
+        name: Status
+        card_mod: *card
+      - <<: *info
+        entity: sensor.qrevo_s_pro_series_batterie
+        name: Akku
+      - <<: *info
+        entity: sensor.qrevo_s_pro_series_reinigungsfortschritt
+        name: Fortschritt
+      - <<: *info
+        entity: sensor.qrevo_s_pro_series_aktueller_raum
+        name: Raum
+      - <<: *info
+        entity: sensor.qrevo_s_pro_series_staubsauger_fehler
+        name: Fehler
+      - <<: *info
+        entity: sensor.qrevo_s_pro_series_dock_ladestation_fehler
+        name: Station
+      - <<: *info
+        entity: binary_sensor.qrevo_s_pro_series_dock_frischwassertank
+        name: Frischwasser
+      - <<: *info
+        entity: binary_sensor.qrevo_s_pro_series_dock_schmutzwassertank
+        name: Schmutzwasser
+  - type: grid
+    cards:
+      - <<: *heading
+        heading: Esstisch & Wohnung
+      - &run
+        type: tile
+        entity: script.esstisch_saugen
+        name: Esstisch saugen
+        color: var(--d-seagrass)
+        tap_action:
+          action: toggle
+        icon_tap_action:
+          action: toggle
+        grid_options:
+          columns: 6
+        card_mod: *card
+      - <<: *run
+        entity: script.esstisch_wischen
+        name: Esstisch wischen
+      - <<: *run
+        entity: script.wohnung_saugen
+        name: Wohnung saugen
+      - <<: *run
+        entity: script.wohnung_wischen
+        name: Wohnung wischen
+      - <<: *heading
+        heading: Räume
+      - <<: *run
+        entity: script.kuche_saugen
+        name: Küche saugen
+      - <<: *run
+        entity: script.kuche_wischen
+        name: Küche wischen
+      - <<: *run
+        entity: script.wohnzimmer_saugen
+        name: Wohnzimmer saugen
+      - <<: *run
+        entity: script.wohnzimmer_wischen
+        name: Wohnzimmer wischen
+      - <<: *run
+        entity: script.flur_saugen
+        name: Flur saugen
+      - <<: *run
+        entity: script.flur_wischen
+        name: Flur wischen
+      - <<: *run
+        entity: script.bad_saugen
+        name: Bad saugen
+      - <<: *run
+        entity: script.bad_wischen
+        name: Bad wischen
+      - <<: *run
+        entity: script.kinderzimmer_saugen
+        name: Kinderzimmer saugen
+      - <<: *run
+        entity: script.kinderzimmer_wischen
+        name: Kinderzimmer wischen
+      - <<: *run
+        entity: script.schlafzimmer_saugen
+        name: Schlafzimmer saugen
+      - <<: *run
+        entity: script.schlafzimmer_wischen
+        name: Schlafzimmer wischen
