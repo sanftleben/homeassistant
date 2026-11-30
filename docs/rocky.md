@@ -46,7 +46,7 @@ Die Zone wird per `vacuum.send_command` mit `app_zoned_clean` und `[[x1, y1, x2,
 
 ## Zeitplan
 
-`Rocky – Zeitplan`: Mo–Fr 10:00 Wohnung saugen, wenn niemand zu Hause ist (`zone.home` = 0), Sa 11:00 Wohnung wischen. Ist Rocky nicht in der Station (`docked`), wird übersprungen. Zeiten und Tage direkt in der Automation ändern.
+`Rocky – Zeitplan`: Mo–Fr Wohnung saugen, Sa Wohnung wischen, unabhängig davon, ob jemand zu Hause ist. Ist Rocky nicht in der Station (`docked`), wird übersprungen. Die Uhrzeiten kommen aus den Helfern `input_datetime.rocky_saugen_uhrzeit` (Standard 10:00) und `input_datetime.rocky_wischen_uhrzeit` (Standard 11:00) und sind im Dashboard einstellbar. Die Helfer sind in der Oberfläche angelegt (*Einstellungen → Geräte & Dienste → Helfer*, nur Uhrzeit), nicht im Repo. Die Wochentage stehen fest in der Automation.
 
 ## Benachrichtigungen
 
@@ -60,7 +60,7 @@ Die Zone wird per `vacuum.send_command` mit `app_zoned_clean` und `[[x1, y1, x2,
 
 ## Dashboard
 
-Ansicht „Rocky“ als Tab in der Übersicht (`/lovelace/rocky`) aus [dashboards/rocky.yaml](../dashboards/rocky.yaml): Karte (`image.qrevo_s_pro_series_map_0`) mit Steuerung, Status, Wasser und Zeitplan darunter (ein Tipp auf die Zeitplan-Kachel schaltet den Plan an/aus), rechts Kacheln für alle Skripte. Standard-Karten mit den card-mod-Styles der Übersicht (hell/dunkel). Ändern sich die Zeiten in der Automation, auch den Namen der Zeitplan-Kachel anpassen.
+Ansicht „Rocky“ als Tab in der Übersicht (`/lovelace/rocky`) aus [dashboards/rocky.yaml](../dashboards/rocky.yaml): links Karte (`image.qrevo_s_pro_series_map_0`) mit Steuerung, Status und Wasser darunter, rechts Kacheln für alle Skripte und darunter der Zeitplan (Ein/Aus und die beiden Uhrzeiten direkt einstellbar). Standard-Karten mit den card-mod-Styles der Übersicht (hell/dunkel).
 
 ## Alexa
 

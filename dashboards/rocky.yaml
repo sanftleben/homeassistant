@@ -66,22 +66,6 @@ sections:
       - <<: *info
         entity: binary_sensor.qrevo_s_pro_series_dock_schmutzwassertank
         name: Schmutzwasser
-      - <<: *heading
-        heading: Zeitplan
-      # shortcut: name repeats the times of automations/rocky.yaml, update both together.
-      - type: tile
-        entity: automation.rocky_zeitplan
-        name: Mo–Fr 10:00 Wohnung saugen, wenn niemand zu Hause ist · Sa 11:00 Wohnung wischen
-        icon: mdi:calendar-clock
-        color: var(--d-seagrass)
-        state_content: [state, last_triggered]
-        tap_action:
-          action: toggle
-        icon_tap_action:
-          action: toggle
-        grid_options:
-          columns: full
-        card_mod: *card
   - type: grid
     cards:
       - <<: *heading
@@ -145,3 +129,19 @@ sections:
       - <<: *run
         entity: script.schlafzimmer_wischen
         name: Schlafzimmer wischen
+      - <<: *heading
+        heading: Zeitplan
+      # Weekdays are fixed in automations/rocky.yaml; the times come from the helpers.
+      - type: entities
+        state_color: true
+        entities:
+          - entity: automation.rocky_zeitplan
+            name: Zeitplan aktiv
+            icon: mdi:calendar-clock
+          - entity: input_datetime.rocky_saugen_uhrzeit
+            name: Mo–Fr Wohnung saugen
+          - entity: input_datetime.rocky_wischen_uhrzeit
+            name: Sa Wohnung wischen
+        grid_options:
+          columns: full
+        card_mod: *card

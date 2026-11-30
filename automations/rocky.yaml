@@ -1,30 +1,24 @@
 # Rocky automations (plain automations, not blueprints; automations.yaml list format).
-# Needs scripts/rocky.yaml and script.benachrichtigung. See docs/rocky.md.
+# Needs scripts/rocky.yaml, script.benachrichtigung and the UI helpers
+# input_datetime.rocky_saugen_uhrzeit / rocky_wischen_uhrzeit (time only). See docs/rocky.md.
 
 - id: "1794000000006"
   alias: Rocky – Zeitplan
-  description: Mo–Fr 10:00 Wohnung saugen, wenn niemand zu Hause ist; Sa 11:00 Wohnung wischen. Nur wenn Rocky in der Station ist.
+  description: Mo–Fr Wohnung saugen, Sa Wohnung wischen. Uhrzeiten aus input_datetime.rocky_saugen_uhrzeit / rocky_wischen_uhrzeit (im Dashboard einstellbar). Nur wenn Rocky in der Station ist.
   mode: single
   triggers:
     - trigger: time
-      at: "10:00:00"
+      at: input_datetime.rocky_saugen_uhrzeit
       weekday: [mon, tue, wed, thu, fri]
       id: saugen
     - trigger: time
-      at: "11:00:00"
+      at: input_datetime.rocky_wischen_uhrzeit
       weekday: sat
       id: wischen
   conditions:
     - condition: state
       entity_id: vacuum.qrevo_s_pro_series
       state: docked
-    - condition: or
-      conditions:
-        - condition: trigger
-          id: wischen
-        - condition: numeric_state
-          entity_id: zone.home
-          below: 1
   actions:
     - action: script.turn_on
       target:
