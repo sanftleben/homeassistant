@@ -35,8 +35,8 @@ rocky_reinigen:
       schlafzimmer: [5]
       flur: [6]
       wohnung: [1, 2, 3, 4, 5, 6]
-    # [x1, y1, x2, y2] in map millimetres (see docs/rocky.md). Empty = not measured yet.
-    esstisch_zone: []
+    # [x1, y1, x2, y2] in map millimetres, derived from the map image (see docs/rocky.md).
+    esstisch_zone: [18700, 26702, 20788, 28289]
     names:
       esstisch: Esstisch
       wohnung: Wohnung

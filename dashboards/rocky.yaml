@@ -7,7 +7,9 @@ icon: mdi:robot-vacuum
 type: sections
 max_columns: 3
 sections:
+  # Map and status share one double-width section (inner grid: 24 columns).
   - type: grid
+    column_span: 2
     cards:
       - &heading
         type: heading
@@ -24,8 +26,6 @@ sections:
         card_mod: &card
           style:
             .: "ha-card { --d-paper: #F4F7F6; --d-text: #1F2E36; --d-muted: #7A878D; --d-line: #CFD8D5; --d-seagrass: #3F7563; --d-amber: #D9952B; --d-signal: #C2412F; --d-now-bg: #1F2E36; --d-now-muted: #B9C6CB; --d-now-alert: #F0B3A8; } @media (prefers-color-scheme: dark) { ha-card { --d-paper: #1A2429; --d-text: #E3EAE8; --d-muted: #93A1A7; --d-line: #2E3B42; --d-seagrass: #6FAE97; --d-amber: #E8A93F; --d-signal: #E5735F; --d-now-bg: #0E1518; --d-now-muted: #93A1A7; --d-now-alert: #F0B3A8; } } ha-card { font-family: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', var(--ha-font-family-body, sans-serif); --ha-font-family-body: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', var(--ha-font-family-body, sans-serif); --mdc-typography-font-family: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', var(--ha-font-family-body, sans-serif); color: var(--d-text); --primary-text-color: var(--d-text); --secondary-text-color: var(--d-muted); font-variant-numeric: tabular-nums; background: var(--d-paper); border: 1px solid var(--d-line); box-shadow: none; border-radius: 14px; }"
-  - type: grid
-    cards:
       - <<: *heading
         heading: Status
       - type: tile
@@ -42,6 +42,8 @@ sections:
         type: tile
         entity: sensor.qrevo_s_pro_series_status
         name: Status
+        grid_options:
+          columns: 6
         card_mod: *card
       - <<: *info
         entity: sensor.qrevo_s_pro_series_batterie

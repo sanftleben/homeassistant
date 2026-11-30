@@ -25,7 +25,14 @@ Die Raum-IDs (Segmente) stammen aus `roborock.get_maps`: 1 Küche, 2 Bad, 3 Wohn
 
 ### Esstisch-Zone einmessen
 
-`roborock.get_maps` liefert nur Räume, keine Koordinaten. Die Zone misst du mit dem Roboter selbst aus:
+Aktuell: `esstisch_zone: [18700, 26702, 20788, 28289]` (2,1 × 1,6 m im Wohnzimmer), am 30.11.2026 aus der Kartenansicht abgeleitet. Die Tisch- und Stuhlbeine erscheinen dort als kleine Hindernis-Punkte, um die Rocky im Kreis fährt. Um die Punkte kommen rund 35 cm Rand dazu.
+
+Umrechnung Kartenbild → Millimeter: Das Bild von `image.qrevo_s_pro_series_map_0` ist 4-fach skaliert, also 12,5 mm pro Pixel, mit gespiegelter y-Achse. Bezugspunkt ist Rocky in der Station: `roborock.get_vacuum_current_position` = (25750, 26014), auf der Karte die Mitte des Robotersymbols bei Pixel (844, 450).
+
+- `x_mm = 25750 + (px − 844) × 12,5`
+- `y_mm = 26014 − (py − 450) × 12,5`
+
+Verschiebt sich die Station oder wird neu kartiert, die Zone neu bestimmen. Alternativ von Hand mit dem Roboter einmessen:
 
 1. In der Roborock-App Rocky per *Punktreinigung/Gehe zu* (oder Fernsteuerung) an eine Ecke des Bereichs um den Esstisch fahren, etwa einen halben Meter außerhalb der Stuhlkante.
 2. In Home Assistant *Entwicklerwerkzeuge → Aktionen → `roborock.get_vacuum_current_position`*, Ziel Rocky, „Antwort anzeigen“ → `x`, `y` notieren.
@@ -33,7 +40,7 @@ Die Raum-IDs (Segmente) stammen aus `roborock.get_maps`: 1 Küche, 2 Bad, 3 Wohn
 4. In `rocky_reinigen` unter `variables` eintragen: `esstisch_zone: [x1, y1, x2, y2]`. Die Werte sind Millimeter im Kartenkoordinatensystem. Die Reihenfolge der Ecken ist egal.
 5. Optional prüfen: `roborock.set_vacuum_goto_position` mit beiden Ecken aufrufen und schauen, wo Rocky stehen bleibt.
 
-Solange die Zone leer ist, brechen die Esstisch-Skripte mit einer Nachricht ab.
+Ist die Zone leer, brechen die Esstisch-Skripte mit einer Nachricht ab.
 
 Die Zone wird per `vacuum.send_command` mit `app_zoned_clean` und `[[x1, y1, x2, y2, 1]]` gestartet (1 = ein Durchgang). `roborock.set_vacuum_zoned_cleaning` sendet beim Qrevo intern denselben Befehl, reicht aber das Feld `repeats` (0–2) unverändert als Anzahl der Durchgänge durch. Ob 0 dort „einmal“ bedeutet, ist nicht dokumentiert, daher der direkte Befehl.
 
