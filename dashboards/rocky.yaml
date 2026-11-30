@@ -1,6 +1,6 @@
-# Lovelace view "Rocky": tab in the default dashboard (Übersicht) and sole view of
-# dashboard-rocky. Styles copied from the Übersicht cards (card-mod, light/dark variables).
-# Paste via dashboard → ⋮ → Edit → ⋮ → Raw configuration editor. See docs/rocky.md.
+# Lovelace view "Rocky": tab in the default dashboard (Übersicht), path rocky.
+# Styles copied from the Übersicht cards (card-mod, light/dark variables).
+# Replace the view in the dashboard's raw configuration editor. See docs/rocky.md.
 title: Rocky
 path: rocky
 icon: mdi:robot-vacuum
@@ -66,6 +66,22 @@ sections:
       - <<: *info
         entity: binary_sensor.qrevo_s_pro_series_dock_schmutzwassertank
         name: Schmutzwasser
+      - <<: *heading
+        heading: Zeitplan
+      # shortcut: name repeats the times of automations/rocky.yaml, update both together.
+      - type: tile
+        entity: automation.rocky_zeitplan
+        name: Mo–Fr 10:00 Wohnung saugen, wenn niemand zu Hause ist · Sa 11:00 Wohnung wischen
+        icon: mdi:calendar-clock
+        color: var(--d-seagrass)
+        state_content: [state, last_triggered]
+        tap_action:
+          action: toggle
+        icon_tap_action:
+          action: toggle
+        grid_options:
+          columns: full
+        card_mod: *card
   - type: grid
     cards:
       - <<: *heading

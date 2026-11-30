@@ -6,7 +6,7 @@ Steuerung per Sprache (Alexa), Zeitplan und Dashboard über die offizielle Robor
 |---|---|
 | [scripts/rocky.yaml](../scripts/rocky.yaml) | Kern-Skript `rocky_reinigen` und die Skripte für Esstisch, Wohnung und Räume |
 | [automations/rocky.yaml](../automations/rocky.yaml) | Zeitplan und Benachrichtigungen (keine Blueprints) |
-| [dashboards/rocky.yaml](../dashboards/rocky.yaml) | Ansicht „Rocky“ (Tab in der Übersicht und eigenes Dashboard) |
+| [dashboards/rocky.yaml](../dashboards/rocky.yaml) | Ansicht „Rocky“ (Tab in der Übersicht) |
 
 ## Skripte
 
@@ -60,7 +60,7 @@ Die Zone wird per `vacuum.send_command` mit `app_zoned_clean` und `[[x1, y1, x2,
 
 ## Dashboard
 
-Ansicht „Rocky“ als Tab in der Übersicht (`/lovelace/rocky`) und als eigenes Dashboard in der Seitenleiste (`/dashboard-rocky`), beide mit derselben Ansicht aus [dashboards/rocky.yaml](../dashboards/rocky.yaml): Karte (`image.qrevo_s_pro_series_map_0`), Steuerung, Status, Wasser und Kacheln für alle Skripte. Standard-Karten mit den card-mod-Styles der Übersicht (hell/dunkel).
+Ansicht „Rocky“ als Tab in der Übersicht (`/lovelace/rocky`) aus [dashboards/rocky.yaml](../dashboards/rocky.yaml): Karte (`image.qrevo_s_pro_series_map_0`) mit Steuerung, Status, Wasser und Zeitplan darunter (ein Tipp auf die Zeitplan-Kachel schaltet den Plan an/aus), rechts Kacheln für alle Skripte. Standard-Karten mit den card-mod-Styles der Übersicht (hell/dunkel). Ändern sich die Zeiten in der Automation, auch den Namen der Zeitplan-Kachel anpassen.
 
 ## Alexa
 
