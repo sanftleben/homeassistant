@@ -1,0 +1,77 @@
+# Rocky automations (plain automations, not blueprints; automations.yaml list format).
+# Needs scripts/rocky.yaml and script.benachrichtigung. See docs/rocky.md.
+
+- id: "1794000000006"
+  alias: Rocky – Zeitplan
+  description: Mo–Fr 10:00 Wohnung saugen, wenn niemand zu Hause ist; Sa 11:00 Wohnung wischen. Nur wenn Rocky in der Station ist.
+  mode: single
+  triggers:
+    - trigger: time
+      at: "10:00:00"
+      weekday: [mon, tue, wed, thu, fri]
+      id: saugen
+    - trigger: time
+      at: "11:00:00"
+      weekday: sat
+      id: wischen
+  conditions:
+    - condition: state
+      entity_id: vacuum.qrevo_s_pro_series
+      state: docked
+    - condition: or
+      conditions:
+        - condition: trigger
+          id: wischen
+        - condition: numeric_state
+          entity_id: zone.home
+          below: 1
+  actions:
+    - action: script.turn_on
+      target:
+        entity_id: "script.wohnung_{{ trigger.id }}"
+
+- id: "1794000000007"
+  alias: Rocky – Benachrichtigungen
+  description: Meldet Reinigung fertig, Fehler, Frischwasser leer und Schmutzwasser voll über script.benachrichtigung.
+  mode: queued
+  triggers:
+    # Stays on while Rocky recharges mid-job, so this fires only when the whole job is done.
+    - trigger: state
+      entity_id: binary_sensor.qrevo_s_pro_series_reinigen
+      from: "on"
+      to: "off"
+      for: "00:01:00"
+      id: fertig
+    - trigger: state
+      entity_id: sensor.qrevo_s_pro_series_staubsauger_fehler
+      not_to: [none, unknown, unavailable]
+      id: fehler
+    # Water states are covered by the binary sensors below.
+    - trigger: state
+      entity_id: sensor.qrevo_s_pro_series_dock_ladestation_fehler
+      not_to: [ok, unknown, unavailable, water_empty, waste_water_tank_full]
+      id: station
+    - trigger: state
+      entity_id: binary_sensor.qrevo_s_pro_series_dock_frischwassertank
+      from: "off"
+      to: "on"
+      id: frischwasser
+    - trigger: state
+      entity_id: binary_sensor.qrevo_s_pro_series_dock_schmutzwassertank
+      from: "off"
+      to: "on"
+      id: schmutzwasser
+  actions:
+    - variables:
+        messages:
+          fertig: >-
+            Rocky ist fertig: {{ states('sensor.qrevo_s_pro_series_reinigungsbereich') }} m²
+            in {{ states('sensor.qrevo_s_pro_series_reinigungszeit') | float(0) | round(0) | int }} Minuten.
+          fehler: "Rocky braucht Hilfe: {{ state_translated(trigger.entity_id) }}."
+          station: "Rockys Station meldet: {{ state_translated(trigger.entity_id) }}."
+          frischwasser: Rockys Frischwassertank ist leer. Bitte auffüllen.
+          schmutzwasser: Rockys Schmutzwassertank ist voll. Bitte leeren.
+    - action: script.benachrichtigung
+      data:
+        title: Rocky
+        message: "{{ messages[trigger.id] }}"

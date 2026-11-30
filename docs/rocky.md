@@ -1,0 +1,77 @@
+# Rocky – Saugroboter (Roborock Qrevo S Pro)
+
+Steuerung per Sprache (Alexa), Zeitplan und Dashboard über die offizielle Roborock-Integration. Raumaufteilung, Teppich-, Sperr- und No-Mop-Zonen werden in der Roborock-App gepflegt.
+
+| Datei | Inhalt |
+|---|---|
+| [scripts/rocky.yaml](../scripts/rocky.yaml) | Kern-Skript `rocky_reinigen` und die Skripte für Esstisch, Wohnung und Räume |
+| [automations/rocky.yaml](../automations/rocky.yaml) | Zeitplan und Benachrichtigungen (keine Blueprints) |
+| [dashboards/rocky.yaml](../dashboards/rocky.yaml) | Dashboard „Rocky“ |
+
+## Skripte
+
+| Skript | Was passiert |
+|---|---|
+| `esstisch_saugen` | Nur saugen (Mopps oben), Saugstärke Max, Zone Esstisch |
+| `esstisch_wischen` | Nur wischen, Wisch-Intensität Mittel, Zone Esstisch |
+| `wohnung_saugen` / `wohnung_wischen` | Alle Räume |
+| `<raum>_saugen` / `<raum>_wischen` | Küche, Wohnzimmer, Flur, Bad, Kinderzimmer, Schlafzimmer |
+
+Alle rufen `rocky_reinigen` auf. Das prüft vor dem Start, ob Rocky erreichbar und bereit ist (Status Laden, Geladen, Leerlauf oder Pausiert), ob Roboter oder Station einen Fehler melden und beim Wischen, ob Mopps angebracht sind, Frischwasser da und der Schmutzwassertank nicht voll ist. Danach setzt es den Reinigungsmodus und Saugstärke bzw. Wisch-Intensität und startet die Raum- oder Zonenreinigung.
+
+Ist etwas nicht in Ordnung oder fährt Rocky nicht innerhalb von 2 Minuten los, kommt eine Nachricht über `script.benachrichtigung` und das Skript endet. Es wartet nie auf das Ende der Reinigung, dafür gibt es die Fertig-Meldung.
+
+Die Raum-IDs (Segmente) stammen aus `roborock.get_maps`: 1 Küche, 2 Bad, 3 Wohnzimmer, 4 Kinderzimmer, 5 Schlafzimmer, 6 Flur. Nach neuem Kartieren oder Teilen/Zusammenlegen von Räumen in der App erneut prüfen (*Entwicklerwerkzeuge → Aktionen → `roborock.get_maps`*, Ziel Rocky, „Antwort anzeigen“).
+
+### Esstisch-Zone einmessen
+
+`roborock.get_maps` liefert nur Räume, keine Koordinaten. Die Zone misst du mit dem Roboter selbst aus:
+
+1. In der Roborock-App Rocky per *Punktreinigung/Gehe zu* (oder Fernsteuerung) an eine Ecke des Bereichs um den Esstisch fahren, etwa einen halben Meter außerhalb der Stuhlkante.
+2. In Home Assistant *Entwicklerwerkzeuge → Aktionen → `roborock.get_vacuum_current_position`*, Ziel Rocky, „Antwort anzeigen“ → `x`, `y` notieren.
+3. Rocky an die diagonal gegenüberliegende Ecke fahren und Schritt 2 wiederholen.
+4. In `rocky_reinigen` unter `variables` eintragen: `esstisch_zone: [x1, y1, x2, y2]`. Die Werte sind Millimeter im Kartenkoordinatensystem. Die Reihenfolge der Ecken ist egal.
+5. Optional prüfen: `roborock.set_vacuum_goto_position` mit beiden Ecken aufrufen und schauen, wo Rocky stehen bleibt.
+
+Solange die Zone leer ist, brechen die Esstisch-Skripte mit einer Nachricht ab.
+
+Die Zone wird per `vacuum.send_command` mit `app_zoned_clean` und `[[x1, y1, x2, y2, 1]]` gestartet (1 = ein Durchgang). `roborock.set_vacuum_zoned_cleaning` sendet beim Qrevo intern denselben Befehl, reicht aber das Feld `repeats` (0–2) unverändert als Anzahl der Durchgänge durch. Ob 0 dort „einmal“ bedeutet, ist nicht dokumentiert, daher der direkte Befehl.
+
+## Zeitplan
+
+`Rocky – Zeitplan`: Mo–Fr 10:00 Wohnung saugen, wenn niemand zu Hause ist (`zone.home` = 0), Sa 11:00 Wohnung wischen. Ist Rocky nicht in der Station (`docked`), wird übersprungen. Zeiten und Tage direkt in der Automation ändern.
+
+## Benachrichtigungen
+
+`Rocky – Benachrichtigungen` meldet über `script.benachrichtigung` (zu Hause tagsüber per Echo im belegten Raum, sonst Telegram):
+
+- Reinigung fertig (mit Fläche und Dauer). Zwischenladen mitten in der Reinigung zählt nicht als fertig.
+- Fehler des Roboters und der Station (Text so, wie HA ihn übersetzt)
+- Frischwassertank leer, Schmutzwassertank voll
+
+„Staubbeutel voll“ meldet die Roborock-Integration nicht, dafür gibt es keine Entität.
+
+## Dashboard
+
+Neues Dashboard „Rocky“ (`/dashboard-rocky`): Karte (`image.qrevo_s_pro_series_map_0`), Steuerung, Status, Wasser und Buttons für alle Skripte. Nur Standard-Karten, keine HACS-Abhängigkeit.
+
+## Alexa
+
+Neue Skripte sind trotz Standard-Freigabe für `script` zunächst nicht für Alexa freigegeben. Die 16 Esstisch-, Wohnungs- und Raum-Skripte wurden deshalb einzeln freigegeben (*Einstellungen → Sprachassistenten → Freigeben*, bzw. websocket `homeassistant/expose_entity`). In Alexa erscheinen sie als Szenen. `rocky_reinigen` bleibt gesperrt, weil es Felder hat.
+
+1. Alexa-App → *Geräte* → *+* → *Gerät hinzufügen* → *Andere* → *Geräte suchen* (oder „Alexa, suche neue Geräte“).
+2. Für jeden Satz: *Mehr* → *Routinen* → *+*
+   - *Wenn* → *Sprache* → Satz ohne „Alexa“ eintippen, z. B. `schick den Sauger zum Saugen an den Esstisch`
+   - *Aktion hinzufügen* → *Smart Home* → *Szenen* → *Esstisch saugen*
+   - Optional *Alexa sagt* → „Rocky ist unterwegs“
+   - Speichern
+
+| Satz | Szene |
+|---|---|
+| schick den Sauger zum Saugen an den Esstisch | Esstisch saugen |
+| schick den Sauger zum Wischen an den Esstisch | Esstisch wischen |
+| Wohnung saugen | Wohnung saugen |
+| Wohnung wischen | Wohnung wischen |
+| Küche saugen, Bad wischen, … | gleichnamige Szene |
+
+Ohne Routine geht auch: „Alexa, aktiviere Esstisch saugen“.

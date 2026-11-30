@@ -6,9 +6,10 @@ Personal Home Assistant blueprints and configuration snippets.
 
 | Folder | Content |
 |---|---|
-| [automations/](automations) | Automation blueprints |
+| [automations/](automations) | Automation blueprints (plus plain automations like `rocky.yaml`) |
 | [scripts/](scripts) | Scripts |
 | [scenes/](scenes) | Scenes |
+| [dashboards/](dashboards) | Dashboard configs |
 | [docs/](docs) | Documentation per automation |
 
 ## Automations
@@ -19,6 +20,10 @@ Personal Home Assistant blueprints and configuration snippets.
 | [notify_raumlueften.yaml](automations/notify_raumlueften.yaml) | [docs](docs/notify_raumlueften.md) |
 | [open_window_notification_on_leave.yaml](automations/open_window_notification_on_leave.yaml) | [docs](docs/open_window_notification_on_leave.md) |
 | [lichtsteuerung.yaml](automations/lichtsteuerung.yaml) | [docs](docs/lichtsteuerung.md) |
+
+## Rocky (vacuum)
+
+Scripts, schedule, notifications and dashboard for the Roborock Qrevo S Pro: [docs](docs/rocky.md).
 
 ## Import
 

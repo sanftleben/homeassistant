@@ -1,0 +1,220 @@
+# Rocky (Roborock Qrevo S Pro, official roborock integration, V1 protocol).
+# scripts.yaml format: every top-level key is a script id. See docs/rocky.md.
+# rocky_reinigen holds all logic; the other scripts are field-less wrappers so Alexa
+# can expose them as scenes.
+
+rocky_reinigen:
+  alias: Rocky – Reinigung starten
+  description: Gemeinsame Logik der Rocky-Skripte. Nicht für Alexa (hat Felder).
+  icon: mdi:robot-vacuum
+  mode: single
+  max_exceeded: silent
+  fields:
+    ziel:
+      name: Ziel
+      required: true
+      selector:
+        select:
+          options: [esstisch, wohnung, kuche, bad, wohnzimmer, kinderzimmer, schlafzimmer, flur]
+    modus:
+      name: Modus
+      required: true
+      selector:
+        select:
+          options: [saugen, wischen]
+  variables:
+    vacuum: vacuum.qrevo_s_pro_series
+    status_entity: sensor.qrevo_s_pro_series_status
+    # Segment ids from roborock.get_maps (map flag 0, read 2026-11-30).
+    # Re-check them after re-mapping or splitting/merging rooms in the app.
+    segments:
+      kuche: [1]
+      bad: [2]
+      wohnzimmer: [3]
+      kinderzimmer: [4]
+      schlafzimmer: [5]
+      flur: [6]
+      wohnung: [1, 2, 3, 4, 5, 6]
+    # [x1, y1, x2, y2] in map millimetres (see docs/rocky.md). Empty = not measured yet.
+    esstisch_zone: []
+    names:
+      esstisch: Esstisch
+      wohnung: Wohnung
+      kuche: Küche
+      bad: Bad
+      wohnzimmer: Wohnzimmer
+      kinderzimmer: Kinderzimmer
+      schlafzimmer: Schlafzimmer
+      flur: Flur
+    # Status values in which a new job may be started.
+    ready_states: [charging, charging_complete, idle, paused]
+    problem: >-
+      {% if modus not in ['saugen', 'wischen'] %}Unbekannter Modus „{{ modus }}“.
+      {% elif ziel == 'esstisch' and esstisch_zone | count != 4 %}Die Esstisch-Zone ist noch nicht eingemessen.
+      {% elif ziel != 'esstisch' and ziel not in segments %}Unbekanntes Ziel „{{ ziel }}“.
+      {% elif states(vacuum) in ['unavailable', 'unknown'] %}Rocky ist nicht erreichbar.
+      {% elif states(status_entity) not in ready_states %}Rocky ist gerade beschäftigt ({{ state_translated(status_entity) }}).
+      {% elif not is_state('sensor.qrevo_s_pro_series_staubsauger_fehler', 'none') %}Rocky meldet: {{ state_translated('sensor.qrevo_s_pro_series_staubsauger_fehler') }}.
+      {% elif not is_state('sensor.qrevo_s_pro_series_dock_ladestation_fehler', 'ok') %}Die Station meldet: {{ state_translated('sensor.qrevo_s_pro_series_dock_ladestation_fehler') }}.
+      {% elif modus == 'wischen' and is_state('binary_sensor.qrevo_s_pro_series_mopp_angebracht', 'off') %}Die Mopps sind nicht angebracht.
+      {% elif modus == 'wischen' and is_state('binary_sensor.qrevo_s_pro_series_dock_frischwassertank', 'on') %}Der Frischwassertank ist leer.
+      {% elif modus == 'wischen' and is_state('binary_sensor.qrevo_s_pro_series_dock_schmutzwassertank', 'on') %}Der Schmutzwassertank ist voll.
+      {% endif %}
+  sequence:
+    - if: "{{ problem | trim != '' }}"
+      then:
+        - action: script.benachrichtigung
+          data:
+            title: Rocky
+            message: "{{ names.get(ziel, ziel) }} {{ modus }} nicht gestartet: {{ problem | trim }}"
+        - stop: Precondition failed
+    # cleaning mode bundles fan/water/route, so set it first and override afterwards.
+    - action: select.select_option
+      target:
+        entity_id: select.qrevo_s_pro_series_reinigungsmodus
+      data:
+        option: "{{ 'vacuum' if modus == 'saugen' else 'mop' }}"
+    - if: "{{ modus == 'saugen' }}"
+      then:
+        - action: vacuum.set_fan_speed
+          target:
+            entity_id: "{{ vacuum }}"
+          data:
+            fan_speed: max
+      else:
+        - action: select.select_option
+          target:
+            entity_id: select.qrevo_s_pro_series_wisch_intensitat
+          data:
+            option: medium
+    # app_zoned_clean: [[x1, y1, x2, y2, passes]]; app_segment_clean: [{segments: [...]}].
+    - action: vacuum.send_command
+      continue_on_error: true
+      target:
+        entity_id: "{{ vacuum }}"
+      data:
+        command: "{{ 'app_zoned_clean' if ziel == 'esstisch' else 'app_segment_clean' }}"
+        params: "{{ [esstisch_zone + [1]] if ziel == 'esstisch' else [{'segments': segments[ziel]}] }}"
+    # Leaving the ready states (cleaning, washing the mop, ...) counts as started.
+    - wait_template: "{{ states(status_entity) not in ready_states }}"
+      timeout: "00:02:00"
+    - if: "{{ not wait.completed }}"
+      then:
+        - action: script.benachrichtigung
+          data:
+            title: Rocky
+            message: >-
+              {{ names[ziel] }} {{ modus }}: Rocky ist nicht losgefahren
+              (Status: {{ state_translated(status_entity) }}).
+
+esstisch_saugen:
+  alias: Esstisch saugen
+  icon: mdi:table-chair
+  sequence:
+    - action: script.rocky_reinigen
+      data: { ziel: esstisch, modus: saugen }
+
+esstisch_wischen:
+  alias: Esstisch wischen
+  icon: mdi:table-chair
+  sequence:
+    - action: script.rocky_reinigen
+      data: { ziel: esstisch, modus: wischen }
+
+wohnung_saugen:
+  alias: Wohnung saugen
+  icon: mdi:robot-vacuum
+  sequence:
+    - action: script.rocky_reinigen
+      data: { ziel: wohnung, modus: saugen }
+
+wohnung_wischen:
+  alias: Wohnung wischen
+  icon: mdi:robot-vacuum
+  sequence:
+    - action: script.rocky_reinigen
+      data: { ziel: wohnung, modus: wischen }
+
+kuche_saugen:
+  alias: Küche saugen
+  icon: mdi:countertop
+  sequence:
+    - action: script.rocky_reinigen
+      data: { ziel: kuche, modus: saugen }
+
+kuche_wischen:
+  alias: Küche wischen
+  icon: mdi:countertop
+  sequence:
+    - action: script.rocky_reinigen
+      data: { ziel: kuche, modus: wischen }
+
+wohnzimmer_saugen:
+  alias: Wohnzimmer saugen
+  icon: mdi:sofa
+  sequence:
+    - action: script.rocky_reinigen
+      data: { ziel: wohnzimmer, modus: saugen }
+
+wohnzimmer_wischen:
+  alias: Wohnzimmer wischen
+  icon: mdi:sofa
+  sequence:
+    - action: script.rocky_reinigen
+      data: { ziel: wohnzimmer, modus: wischen }
+
+flur_saugen:
+  alias: Flur saugen
+  icon: mdi:door
+  sequence:
+    - action: script.rocky_reinigen
+      data: { ziel: flur, modus: saugen }
+
+flur_wischen:
+  alias: Flur wischen
+  icon: mdi:door
+  sequence:
+    - action: script.rocky_reinigen
+      data: { ziel: flur, modus: wischen }
+
+bad_saugen:
+  alias: Bad saugen
+  icon: mdi:shower
+  sequence:
+    - action: script.rocky_reinigen
+      data: { ziel: bad, modus: saugen }
+
+bad_wischen:
+  alias: Bad wischen
+  icon: mdi:shower
+  sequence:
+    - action: script.rocky_reinigen
+      data: { ziel: bad, modus: wischen }
+
+kinderzimmer_saugen:
+  alias: Kinderzimmer saugen
+  icon: mdi:teddy-bear
+  sequence:
+    - action: script.rocky_reinigen
+      data: { ziel: kinderzimmer, modus: saugen }
+
+kinderzimmer_wischen:
+  alias: Kinderzimmer wischen
+  icon: mdi:teddy-bear
+  sequence:
+    - action: script.rocky_reinigen
+      data: { ziel: kinderzimmer, modus: wischen }
+
+schlafzimmer_saugen:
+  alias: Schlafzimmer saugen
+  icon: mdi:bed
+  sequence:
+    - action: script.rocky_reinigen
+      data: { ziel: schlafzimmer, modus: saugen }
+
+schlafzimmer_wischen:
+  alias: Schlafzimmer wischen
+  icon: mdi:bed
+  sequence:
+    - action: script.rocky_reinigen
+      data: { ziel: schlafzimmer, modus: wischen }
