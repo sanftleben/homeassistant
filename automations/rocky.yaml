@@ -27,7 +27,7 @@
 
 - id: "1794000000008"
   alias: Rocky – Schlafzimmer beim Verlassen
-  description: Wenn die Wohnung 10 Minuten leer ist, saugt Rocky einmal am Tag Schlafzimmer/Büro. Ist das letzte Wischen 7 Tage oder länger her, saugt und wischt er in einem Durchgang.
+  description: Wenn die Wohnung zwischen 6 und 18 Uhr 10 Minuten leer ist, saugt Rocky einmal am Tag Schlafzimmer/Büro. Ist das letzte Wischen 7 Tage oder länger her, saugt und wischt er in einem Durchgang.
   mode: single
   triggers:
     # 10 min filters short GPS false-aways.
@@ -36,6 +36,9 @@
       below: 1
       for: "00:10:00"
   conditions:
+    - condition: time
+      after: "06:00:00"
+      before: "18:00:00"
     - condition: state
       entity_id: vacuum.qrevo_s_pro_series
       state: docked
