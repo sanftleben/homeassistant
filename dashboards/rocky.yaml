@@ -69,7 +69,7 @@ sections:
   - type: grid
     cards:
       - <<: *heading
-        heading: Esstisch & Wohnung
+        heading: Bereiche
       - &run
         type: tile
         entity: script.esstisch_saugen
@@ -91,6 +91,12 @@ sections:
       - <<: *run
         entity: script.wohnung_wischen
         name: Wohnung wischen
+      - <<: *run
+        entity: script.fliesen_saugen
+        name: Fliesen saugen
+      - <<: *run
+        entity: script.fliesen_wischen
+        name: Fliesen wischen
       - <<: *heading
         heading: Räume
       - <<: *run
@@ -140,6 +146,8 @@ sections:
             icon: mdi:calendar-clock
           - entity: input_datetime.rocky_saugen_uhrzeit
             name: Mo–Fr Wohnung saugen
+          - entity: input_datetime.rocky_fliesen_uhrzeit
+            name: Mi Fliesen wischen
           - entity: input_datetime.rocky_wischen_uhrzeit
             name: Sa Wohnung wischen
           - entity: automation.rocky_schlafzimmer_beim_verlassen

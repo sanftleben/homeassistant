@@ -15,7 +15,7 @@ rocky_reinigen:
       required: true
       selector:
         select:
-          options: [esstisch, wohnung, kuche, bad, wohnzimmer, kinderzimmer, schlafzimmer, flur]
+          options: [esstisch, wohnung, fliesen, kuche, bad, wohnzimmer, kinderzimmer, schlafzimmer, flur]
     modus:
       name: Modus
       required: true
@@ -35,11 +35,13 @@ rocky_reinigen:
       schlafzimmer: [5]
       flur: [6]
       wohnung: [1, 2, 3, 4, 5, 6]
+      fliesen: [1, 2, 6]
     # [x1, y1, x2, y2] in map millimetres, derived from the map image (see docs/rocky.md).
     esstisch_zone: [18700, 26702, 20788, 28289]
     names:
       esstisch: Esstisch
       wohnung: Wohnung
+      fliesen: Fliesen
       kuche: Küche
       bad: Bad
       wohnzimmer: Wohnzimmer
@@ -50,6 +52,11 @@ rocky_reinigen:
       saugen: saugen
       wischen: wischen
       saugen_wischen: saugen und wischen
+    # Küche, Bad and Flur are tiled: more water and a deeper mop route. The rest is
+    # laminate: little water. Mixed jobs (wohnung) use the laminate-safe setting.
+    tiled: [fliesen, kuche, bad, flur]
+    mop_intensity: "{{ 'high' if ziel in tiled else 'low' }}"
+    mop_route: "{{ 'deep' if ziel in tiled else 'standard' }}"
     # Status values in which a new job may be started.
     ready_states: [charging, charging_complete, idle, paused]
     problem: >-
@@ -91,7 +98,12 @@ rocky_reinigen:
           target:
             entity_id: select.qrevo_s_pro_series_wisch_intensitat
           data:
-            option: medium
+            option: "{{ mop_intensity }}"
+        - action: select.select_option
+          target:
+            entity_id: select.qrevo_s_pro_series_wisch_modus
+          data:
+            option: "{{ mop_route }}"
     # app_zoned_clean: [[x1, y1, x2, y2, passes]]; app_segment_clean: [{segments: [...]}].
     - action: vacuum.send_command
       continue_on_error: true
@@ -139,6 +151,20 @@ wohnung_wischen:
   sequence:
     - action: script.rocky_reinigen
       data: { ziel: wohnung, modus: saugen_wischen }
+
+fliesen_saugen:
+  alias: Fliesen saugen
+  icon: mdi:checkerboard
+  sequence:
+    - action: script.rocky_reinigen
+      data: { ziel: fliesen, modus: saugen }
+
+fliesen_wischen:
+  alias: Fliesen wischen
+  icon: mdi:checkerboard
+  sequence:
+    - action: script.rocky_reinigen
+      data: { ziel: fliesen, modus: saugen_wischen }
 
 kuche_saugen:
   alias: Küche saugen

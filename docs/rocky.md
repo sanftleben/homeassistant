@@ -13,10 +13,21 @@ Steuerung per Sprache (Alexa), Zeitplan und Dashboard über die offizielle Robor
 | Skript | Was passiert |
 |---|---|
 | `esstisch_saugen` | Nur saugen (Mopps oben), Saugstärke Max, Zone Esstisch |
-| `esstisch_wischen` | Saugen und wischen gleichzeitig (Saugstärke Max, Wisch-Intensität Mittel), Zone Esstisch |
+| `esstisch_wischen` | Saugen und wischen gleichzeitig (Saugstärke Max, Wischeinstellung siehe unten), Zone Esstisch |
 | `wohnung_saugen` / `wohnung_wischen` | Alle Räume |
+| `fliesen_saugen` / `fliesen_wischen` | Küche, Bad und Flur in einem Auftrag |
 
 Alle `…_wischen`-Skripte nutzen `saugen_wischen`, also gleichzeitig saugen und wischen. Reines Wischen (`modus: wischen`) geht nur noch über `rocky_reinigen` direkt.
+
+Wischeinstellung nach Boden:
+
+| Ziel | Boden | Wisch-Intensität | Wischroute |
+|---|---|---|---|
+| Fliesen, Küche, Bad, Flur | Fliesen | Hoch | Gründlich (`deep`) |
+| Wohnzimmer, Kinderzimmer, Schlafzimmer, Esstisch | Laminat | Niedrig | Standard |
+| Wohnung (gemischt) | beides | Niedrig | Standard (laminatschonend) |
+
+Wer pro Raum unterschiedliche Einstellungen auch in der Wohnungsreinigung will, muss sie in der Roborock-App pro Raum hinterlegen und den Reinigungsmodus „Individuell“ (`custom`) nutzen. Dann steuert HA die Modi aber nicht mehr selbst.
 | `<raum>_saugen` / `<raum>_wischen` | Küche, Wohnzimmer, Flur, Bad, Kinderzimmer, Schlafzimmer |
 
 Alle rufen `rocky_reinigen` auf (Felder `ziel` und `modus`: `saugen`, `wischen` oder `saugen_wischen` = beides in einem Durchgang, Reinigungsmodus `vac_and_mop`). Das prüft vor dem Start, ob Rocky erreichbar und bereit ist (Status Laden, Geladen, Leerlauf oder Pausiert), ob Roboter oder Station einen Fehler melden und beim Wischen, ob Mopps angebracht sind, Frischwasser da und der Schmutzwassertank nicht voll ist. Danach setzt es den Reinigungsmodus und Saugstärke bzw. Wisch-Intensität und startet die Raum- oder Zonenreinigung.
@@ -48,7 +59,7 @@ Die Zone wird per `vacuum.send_command` mit `app_zoned_clean` und `[[x1, y1, x2,
 
 ## Zeitplan
 
-`Rocky – Zeitplan`: Mo–Fr Wohnung saugen, Sa Wohnung wischen, unabhängig davon, ob jemand zu Hause ist. Ist Rocky nicht in der Station (`docked`), wird übersprungen. Die Uhrzeiten kommen aus den Helfern `input_datetime.rocky_saugen_uhrzeit` (Standard 10:00) und `input_datetime.rocky_wischen_uhrzeit` (Standard 11:00) und sind im Dashboard einstellbar. Die Helfer sind in der Oberfläche angelegt (*Einstellungen → Geräte & Dienste → Helfer*, nur Uhrzeit), nicht im Repo. Die Wochentage stehen fest in der Automation.
+`Rocky – Zeitplan`: Mo–Fr Wohnung saugen, Mi Fliesen wischen (Küche, Bad, Flur), Sa Wohnung wischen. Damit werden die Fliesen zweimal pro Woche gewischt. Der Plan gilt unabhängig davon, ob jemand zu Hause ist. Ist Rocky nicht in der Station (`docked`), wird übersprungen. Die Uhrzeiten kommen aus den Helfern `input_datetime.rocky_saugen_uhrzeit` (Standard 10:00), `input_datetime.rocky_fliesen_uhrzeit` (Standard 14:00, nach dem Saugen um 10:00) und `input_datetime.rocky_wischen_uhrzeit` (Standard 11:00) und sind im Dashboard einstellbar. Die Helfer sind in der Oberfläche angelegt (*Einstellungen → Geräte & Dienste → Helfer*, nur Uhrzeit), nicht im Repo. Die Wochentage stehen fest in der Automation.
 
 `Rocky – Schlafzimmer beim Verlassen`: Ist die Wohnung zwischen 6 und 18 Uhr 10 Minuten leer (`zone.home` = 0), saugt Rocky das Schlafzimmer/Büro (Segment 5), wenn das heute noch nicht passiert ist und er in der Station steht. Liegt das letzte Wischen 7 Tage oder länger zurück, saugt und wischt er stattdessen in einem Durchgang. Das Datum merken die Helfer `input_datetime.rocky_schlafzimmer_gesaugt` und `input_datetime.rocky_schlafzimmer_gewischt` (nur Datum, in der Oberfläche angelegt). Sie werden nur gesetzt, wenn Rocky wirklich losgefahren ist. Scheitert der Start (z. B. Tank leer), kommt eine Nachricht und beim nächsten Verlassen versucht er es erneut. Reinigungen über die Wohnungs-Skripte zählen hier nicht mit.
 
@@ -83,6 +94,8 @@ Neue Skripte sind trotz Standard-Freigabe für `script` zunächst nicht für Ale
 | schick den Sauger zum Wischen an den Esstisch | Esstisch wischen |
 | Wohnung saugen | Wohnung saugen |
 | Wohnung wischen | Wohnung wischen |
+| Fliesen saugen | Fliesen saugen |
+| Fliesen wischen | Fliesen wischen |
 | Küche saugen, Bad wischen, … | gleichnamige Szene |
 
 Ohne Routine geht auch: „Alexa, aktiviere Esstisch saugen“.

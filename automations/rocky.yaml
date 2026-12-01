@@ -1,21 +1,26 @@
 # Rocky automations (plain automations, not blueprints; automations.yaml list format).
 # Needs scripts/rocky.yaml, script.benachrichtigung and the UI helpers
-# input_datetime.rocky_saugen_uhrzeit / rocky_wischen_uhrzeit (time only) and
+# input_datetime.rocky_saugen_uhrzeit / rocky_fliesen_uhrzeit / rocky_wischen_uhrzeit (time only) and
 # input_datetime.rocky_schlafzimmer_gesaugt / rocky_schlafzimmer_gewischt (date only). See docs/rocky.md.
 
 - id: "1794000000006"
   alias: Rocky – Zeitplan
-  description: Mo–Fr Wohnung saugen, Sa Wohnung wischen. Uhrzeiten aus input_datetime.rocky_saugen_uhrzeit / rocky_wischen_uhrzeit (im Dashboard einstellbar). Nur wenn Rocky in der Station ist.
+  description: Mo–Fr Wohnung saugen, Mi Fliesen wischen, Sa Wohnung wischen. Uhrzeiten aus input_datetime.rocky_saugen_uhrzeit / rocky_fliesen_uhrzeit / rocky_wischen_uhrzeit (im Dashboard einstellbar). Nur wenn Rocky in der Station ist.
   mode: single
   triggers:
     - trigger: time
       at: input_datetime.rocky_saugen_uhrzeit
       weekday: [mon, tue, wed, thu, fri]
-      id: saugen
+      id: wohnung_saugen
+    # Tiles get mopped twice a week: Wednesday on their own, Saturday with the flat.
+    - trigger: time
+      at: input_datetime.rocky_fliesen_uhrzeit
+      weekday: wed
+      id: fliesen_wischen
     - trigger: time
       at: input_datetime.rocky_wischen_uhrzeit
       weekday: sat
-      id: wischen
+      id: wohnung_wischen
   conditions:
     - condition: state
       entity_id: vacuum.qrevo_s_pro_series
@@ -23,7 +28,7 @@
   actions:
     - action: script.turn_on
       target:
-        entity_id: "script.wohnung_{{ trigger.id }}"
+        entity_id: "script.{{ trigger.id }}"
 
 - id: "1794000000008"
   alias: Rocky – Schlafzimmer beim Verlassen
