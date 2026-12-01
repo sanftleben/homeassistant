@@ -124,7 +124,7 @@ esstisch_wischen:
   icon: mdi:table-chair
   sequence:
     - action: script.rocky_reinigen
-      data: { ziel: esstisch, modus: wischen }
+      data: { ziel: esstisch, modus: saugen_wischen }
 
 wohnung_saugen:
   alias: Wohnung saugen
@@ -138,7 +138,7 @@ wohnung_wischen:
   icon: mdi:robot-vacuum
   sequence:
     - action: script.rocky_reinigen
-      data: { ziel: wohnung, modus: wischen }
+      data: { ziel: wohnung, modus: saugen_wischen }
 
 kuche_saugen:
   alias: Küche saugen
@@ -152,7 +152,7 @@ kuche_wischen:
   icon: mdi:countertop
   sequence:
     - action: script.rocky_reinigen
-      data: { ziel: kuche, modus: wischen }
+      data: { ziel: kuche, modus: saugen_wischen }
 
 wohnzimmer_saugen:
   alias: Wohnzimmer saugen
@@ -166,7 +166,7 @@ wohnzimmer_wischen:
   icon: mdi:sofa
   sequence:
     - action: script.rocky_reinigen
-      data: { ziel: wohnzimmer, modus: wischen }
+      data: { ziel: wohnzimmer, modus: saugen_wischen }
 
 flur_saugen:
   alias: Flur saugen
@@ -180,7 +180,7 @@ flur_wischen:
   icon: mdi:door
   sequence:
     - action: script.rocky_reinigen
-      data: { ziel: flur, modus: wischen }
+      data: { ziel: flur, modus: saugen_wischen }
 
 bad_saugen:
   alias: Bad saugen
@@ -194,7 +194,7 @@ bad_wischen:
   icon: mdi:shower
   sequence:
     - action: script.rocky_reinigen
-      data: { ziel: bad, modus: wischen }
+      data: { ziel: bad, modus: saugen_wischen }
 
 kinderzimmer_saugen:
   alias: Kinderzimmer saugen
@@ -208,7 +208,7 @@ kinderzimmer_wischen:
   icon: mdi:teddy-bear
   sequence:
     - action: script.rocky_reinigen
-      data: { ziel: kinderzimmer, modus: wischen }
+      data: { ziel: kinderzimmer, modus: saugen_wischen }
 
 schlafzimmer_saugen:
   alias: Schlafzimmer saugen
@@ -222,4 +222,4 @@ schlafzimmer_wischen:
   icon: mdi:bed
   sequence:
     - action: script.rocky_reinigen
-      data: { ziel: schlafzimmer, modus: wischen }
+      data: { ziel: schlafzimmer, modus: saugen_wischen }

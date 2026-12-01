@@ -13,8 +13,10 @@ Steuerung per Sprache (Alexa), Zeitplan und Dashboard über die offizielle Robor
 | Skript | Was passiert |
 |---|---|
 | `esstisch_saugen` | Nur saugen (Mopps oben), Saugstärke Max, Zone Esstisch |
-| `esstisch_wischen` | Nur wischen, Wisch-Intensität Mittel, Zone Esstisch |
+| `esstisch_wischen` | Saugen und wischen gleichzeitig (Saugstärke Max, Wisch-Intensität Mittel), Zone Esstisch |
 | `wohnung_saugen` / `wohnung_wischen` | Alle Räume |
+
+Alle `…_wischen`-Skripte nutzen `saugen_wischen`, also gleichzeitig saugen und wischen. Reines Wischen (`modus: wischen`) geht nur noch über `rocky_reinigen` direkt.
 | `<raum>_saugen` / `<raum>_wischen` | Küche, Wohnzimmer, Flur, Bad, Kinderzimmer, Schlafzimmer |
 
 Alle rufen `rocky_reinigen` auf (Felder `ziel` und `modus`: `saugen`, `wischen` oder `saugen_wischen` = beides in einem Durchgang, Reinigungsmodus `vac_and_mop`). Das prüft vor dem Start, ob Rocky erreichbar und bereit ist (Status Laden, Geladen, Leerlauf oder Pausiert), ob Roboter oder Station einen Fehler melden und beim Wischen, ob Mopps angebracht sind, Frischwasser da und der Schmutzwassertank nicht voll ist. Danach setzt es den Reinigungsmodus und Saugstärke bzw. Wisch-Intensität und startet die Raum- oder Zonenreinigung.
