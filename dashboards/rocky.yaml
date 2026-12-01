@@ -142,6 +142,13 @@ sections:
             name: Mo–Fr Wohnung saugen
           - entity: input_datetime.rocky_wischen_uhrzeit
             name: Sa Wohnung wischen
+          - entity: automation.rocky_schlafzimmer_beim_verlassen
+            name: Büro beim Verlassen
+            icon: mdi:home-export-outline
+          - entity: input_datetime.rocky_schlafzimmer_gesaugt
+            name: Büro zuletzt gesaugt
+          - entity: input_datetime.rocky_schlafzimmer_gewischt
+            name: Büro zuletzt gewischt
         grid_options:
           columns: full
         card_mod: *card

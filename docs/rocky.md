@@ -17,7 +17,7 @@ Steuerung per Sprache (Alexa), Zeitplan und Dashboard über die offizielle Robor
 | `wohnung_saugen` / `wohnung_wischen` | Alle Räume |
 | `<raum>_saugen` / `<raum>_wischen` | Küche, Wohnzimmer, Flur, Bad, Kinderzimmer, Schlafzimmer |
 
-Alle rufen `rocky_reinigen` auf. Das prüft vor dem Start, ob Rocky erreichbar und bereit ist (Status Laden, Geladen, Leerlauf oder Pausiert), ob Roboter oder Station einen Fehler melden und beim Wischen, ob Mopps angebracht sind, Frischwasser da und der Schmutzwassertank nicht voll ist. Danach setzt es den Reinigungsmodus und Saugstärke bzw. Wisch-Intensität und startet die Raum- oder Zonenreinigung.
+Alle rufen `rocky_reinigen` auf (Felder `ziel` und `modus`: `saugen`, `wischen` oder `saugen_wischen` = beides in einem Durchgang, Reinigungsmodus `vac_and_mop`). Das prüft vor dem Start, ob Rocky erreichbar und bereit ist (Status Laden, Geladen, Leerlauf oder Pausiert), ob Roboter oder Station einen Fehler melden und beim Wischen, ob Mopps angebracht sind, Frischwasser da und der Schmutzwassertank nicht voll ist. Danach setzt es den Reinigungsmodus und Saugstärke bzw. Wisch-Intensität und startet die Raum- oder Zonenreinigung.
 
 Ist etwas nicht in Ordnung oder fährt Rocky nicht innerhalb von 2 Minuten los, kommt eine Nachricht über `script.benachrichtigung` und das Skript endet. Es wartet nie auf das Ende der Reinigung, dafür gibt es die Fertig-Meldung.
 
@@ -47,6 +47,8 @@ Die Zone wird per `vacuum.send_command` mit `app_zoned_clean` und `[[x1, y1, x2,
 ## Zeitplan
 
 `Rocky – Zeitplan`: Mo–Fr Wohnung saugen, Sa Wohnung wischen, unabhängig davon, ob jemand zu Hause ist. Ist Rocky nicht in der Station (`docked`), wird übersprungen. Die Uhrzeiten kommen aus den Helfern `input_datetime.rocky_saugen_uhrzeit` (Standard 10:00) und `input_datetime.rocky_wischen_uhrzeit` (Standard 11:00) und sind im Dashboard einstellbar. Die Helfer sind in der Oberfläche angelegt (*Einstellungen → Geräte & Dienste → Helfer*, nur Uhrzeit), nicht im Repo. Die Wochentage stehen fest in der Automation.
+
+`Rocky – Schlafzimmer beim Verlassen`: Ist die Wohnung 10 Minuten leer (`zone.home` = 0), saugt Rocky das Schlafzimmer/Büro (Segment 5), wenn das heute noch nicht passiert ist und er in der Station steht. Liegt das letzte Wischen 7 Tage oder länger zurück, saugt und wischt er stattdessen in einem Durchgang. Das Datum merken die Helfer `input_datetime.rocky_schlafzimmer_gesaugt` und `input_datetime.rocky_schlafzimmer_gewischt` (nur Datum, in der Oberfläche angelegt). Sie werden nur gesetzt, wenn Rocky wirklich losgefahren ist. Scheitert der Start (z. B. Tank leer), kommt eine Nachricht und beim nächsten Verlassen versucht er es erneut. Reinigungen über die Wohnungs-Skripte zählen hier nicht mit.
 
 ## Benachrichtigungen
 

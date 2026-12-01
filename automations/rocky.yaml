@@ -1,6 +1,7 @@
 # Rocky automations (plain automations, not blueprints; automations.yaml list format).
 # Needs scripts/rocky.yaml, script.benachrichtigung and the UI helpers
-# input_datetime.rocky_saugen_uhrzeit / rocky_wischen_uhrzeit (time only). See docs/rocky.md.
+# input_datetime.rocky_saugen_uhrzeit / rocky_wischen_uhrzeit (time only) and
+# input_datetime.rocky_schlafzimmer_gesaugt / rocky_schlafzimmer_gewischt (date only). See docs/rocky.md.
 
 - id: "1794000000006"
   alias: Rocky – Zeitplan
@@ -23,6 +24,43 @@
     - action: script.turn_on
       target:
         entity_id: "script.wohnung_{{ trigger.id }}"
+
+- id: "1794000000008"
+  alias: Rocky – Schlafzimmer beim Verlassen
+  description: Wenn die Wohnung 10 Minuten leer ist, saugt Rocky einmal am Tag Schlafzimmer/Büro. Ist das letzte Wischen 7 Tage oder länger her, saugt und wischt er in einem Durchgang.
+  mode: single
+  triggers:
+    # 10 min filters short GPS false-aways.
+    - trigger: numeric_state
+      entity_id: zone.home
+      below: 1
+      for: "00:10:00"
+  conditions:
+    - condition: state
+      entity_id: vacuum.qrevo_s_pro_series
+      state: docked
+    - condition: template
+      value_template: "{{ states('input_datetime.rocky_schlafzimmer_gesaugt') != now().date() | string }}"
+  actions:
+    - variables:
+        modus: >-
+          {% set last_mopped = as_datetime(states('input_datetime.rocky_schlafzimmer_gewischt'), as_datetime('1970-01-01')).date() %}
+          {{ 'saugen_wischen' if (now().date() - last_mopped).days >= 7 else 'saugen' }}
+    # Blocking call: the script returns once Rocky has started or it gave up and notified.
+    - action: script.rocky_reinigen
+      data:
+        ziel: schlafzimmer
+        modus: "{{ modus }}"
+    # Only count the day if Rocky actually left, so the next departure retries otherwise.
+    - condition: template
+      value_template: "{{ states('sensor.qrevo_s_pro_series_status') not in ['charging', 'charging_complete', 'idle', 'paused'] }}"
+    - action: input_datetime.set_datetime
+      target:
+        entity_id: >-
+          {{ ['input_datetime.rocky_schlafzimmer_gesaugt']
+             + (['input_datetime.rocky_schlafzimmer_gewischt'] if modus == 'saugen_wischen' else []) }}
+      data:
+        date: "{{ now().date() }}"
 
 - id: "1794000000007"
   alias: Rocky – Benachrichtigungen

@@ -21,7 +21,7 @@ rocky_reinigen:
       required: true
       selector:
         select:
-          options: [saugen, wischen]
+          options: [saugen, wischen, saugen_wischen]
   variables:
     vacuum: vacuum.qrevo_s_pro_series
     status_entity: sensor.qrevo_s_pro_series_status
@@ -46,19 +46,23 @@ rocky_reinigen:
       kinderzimmer: Kinderzimmer
       schlafzimmer: Schlafzimmer
       flur: Flur
+    labels:
+      saugen: saugen
+      wischen: wischen
+      saugen_wischen: saugen und wischen
     # Status values in which a new job may be started.
     ready_states: [charging, charging_complete, idle, paused]
     problem: >-
-      {% if modus not in ['saugen', 'wischen'] %}Unbekannter Modus „{{ modus }}“.
+      {% if modus not in labels %}Unbekannter Modus „{{ modus }}“.
       {% elif ziel == 'esstisch' and esstisch_zone | count != 4 %}Die Esstisch-Zone ist noch nicht eingemessen.
       {% elif ziel != 'esstisch' and ziel not in segments %}Unbekanntes Ziel „{{ ziel }}“.
       {% elif states(vacuum) in ['unavailable', 'unknown'] %}Rocky ist nicht erreichbar.
       {% elif states(status_entity) not in ready_states %}Rocky ist gerade beschäftigt ({{ state_translated(status_entity) }}).
       {% elif not is_state('sensor.qrevo_s_pro_series_staubsauger_fehler', 'none') %}Rocky meldet: {{ state_translated('sensor.qrevo_s_pro_series_staubsauger_fehler') }}.
       {% elif not is_state('sensor.qrevo_s_pro_series_dock_ladestation_fehler', 'ok') %}Die Station meldet: {{ state_translated('sensor.qrevo_s_pro_series_dock_ladestation_fehler') }}.
-      {% elif modus == 'wischen' and is_state('binary_sensor.qrevo_s_pro_series_mopp_angebracht', 'off') %}Die Mopps sind nicht angebracht.
-      {% elif modus == 'wischen' and is_state('binary_sensor.qrevo_s_pro_series_dock_frischwassertank', 'on') %}Der Frischwassertank ist leer.
-      {% elif modus == 'wischen' and is_state('binary_sensor.qrevo_s_pro_series_dock_schmutzwassertank', 'on') %}Der Schmutzwassertank ist voll.
+      {% elif modus != 'saugen' and is_state('binary_sensor.qrevo_s_pro_series_mopp_angebracht', 'off') %}Die Mopps sind nicht angebracht.
+      {% elif modus != 'saugen' and is_state('binary_sensor.qrevo_s_pro_series_dock_frischwassertank', 'on') %}Der Frischwassertank ist leer.
+      {% elif modus != 'saugen' and is_state('binary_sensor.qrevo_s_pro_series_dock_schmutzwassertank', 'on') %}Der Schmutzwassertank ist voll.
       {% endif %}
   sequence:
     - if: "{{ problem | trim != '' }}"
@@ -66,22 +70,23 @@ rocky_reinigen:
         - action: script.benachrichtigung
           data:
             title: Rocky
-            message: "{{ names.get(ziel, ziel) }} {{ modus }} nicht gestartet: {{ problem | trim }}"
+            message: "{{ names.get(ziel, ziel) }} {{ labels.get(modus, modus) }} nicht gestartet: {{ problem | trim }}"
         - stop: Precondition failed
     # cleaning mode bundles fan/water/route, so set it first and override afterwards.
     - action: select.select_option
       target:
         entity_id: select.qrevo_s_pro_series_reinigungsmodus
       data:
-        option: "{{ 'vacuum' if modus == 'saugen' else 'mop' }}"
-    - if: "{{ modus == 'saugen' }}"
+        option: "{{ {'saugen': 'vacuum', 'wischen': 'mop', 'saugen_wischen': 'vac_and_mop'}[modus] }}"
+    - if: "{{ modus != 'wischen' }}"
       then:
         - action: vacuum.set_fan_speed
           target:
             entity_id: "{{ vacuum }}"
           data:
             fan_speed: max
-      else:
+    - if: "{{ modus != 'saugen' }}"
+      then:
         - action: select.select_option
           target:
             entity_id: select.qrevo_s_pro_series_wisch_intensitat
@@ -104,7 +109,7 @@ rocky_reinigen:
           data:
             title: Rocky
             message: >-
-              {{ names[ziel] }} {{ modus }}: Rocky ist nicht losgefahren
+              {{ names[ziel] }} {{ labels[modus] }}: Rocky ist nicht losgefahren
               (Status: {{ state_translated(status_entity) }}).
 
 esstisch_saugen:
