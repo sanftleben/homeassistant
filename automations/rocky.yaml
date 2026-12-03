@@ -72,7 +72,7 @@
 
 - id: "1794000000007"
   alias: Rocky – Benachrichtigungen
-  description: Meldet Reinigung fertig, Fehler, Frischwasser leer und Schmutzwasser voll über script.benachrichtigung.
+  description: Meldet Reinigung fertig, Fehler, Frischwasser leer, Schmutzwasser voll und Station ohne Strom über script.benachrichtigung.
   mode: queued
   triggers:
     # Stays on while Rocky recharges mid-job, so this fires only when the whole job is done.
@@ -101,6 +101,11 @@
       from: "off"
       to: "on"
       id: schmutzwasser
+    - trigger: state
+      entity_id: switch.steckdose_rocky
+      to: "off"
+      for: "00:05:00"
+      id: station_strom
   actions:
     - variables:
         messages:
@@ -111,6 +116,7 @@
           station: "Rockys Station meldet: {{ state_translated(trigger.entity_id) }}."
           frischwasser: Rockys Frischwassertank ist leer. Bitte auffüllen.
           schmutzwasser: Rockys Schmutzwassertank ist voll. Bitte leeren.
+          station_strom: Rockys Station hat seit 5 Minuten keinen Strom. Die Steckdose Rocky ist aus.
     - action: script.benachrichtigung
       data:
         title: Rocky

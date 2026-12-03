@@ -66,6 +66,17 @@ sections:
       - <<: *info
         entity: binary_sensor.qrevo_s_pro_series_dock_schmutzwassertank
         name: Schmutzwasser
+      # Plug feeding the dock: never toggle from the dashboard by accident.
+      - <<: *info
+        entity: switch.steckdose_rocky
+        name: Station Strom
+        tap_action:
+          action: more-info
+        icon_tap_action:
+          action: more-info
+      - <<: *info
+        entity: sensor.steckdose_rocky_power
+        name: Station Leistung
   - type: grid
     cards:
       - <<: *heading

@@ -70,8 +70,13 @@ Die Zone wird per `vacuum.send_command` mit `app_zoned_clean` und `[[x1, y1, x2,
 - Reinigung fertig (mit Fläche und Dauer). Zwischenladen mitten in der Reinigung zählt nicht als fertig.
 - Fehler des Roboters und der Station (Text so, wie HA ihn übersetzt)
 - Frischwassertank leer, Schmutzwassertank voll
+- Station seit 5 Minuten ohne Strom (`switch.steckdose_rocky` aus)
 
 „Staubbeutel voll“ meldet die Roborock-Integration nicht, dafür gibt es keine Entität.
+
+## Steckdose der Station
+
+Die Ladestation hängt an `switch.steckdose_rocky` (Zigbee, Küche, mit Leistungsmessung). Die Steckdose ist bewusst nicht für Alexa und Assist freigegeben und schaltet in den Dashboards nicht per Tipp, damit Rocky nicht versehentlich ohne Strom ist. Nach einem Stromausfall stellt sie den letzten Zustand wieder her (`power_outage_memory: restore`). „Alles aus beim Verlassen“ schaltet sie nicht ab. Außerhalb dieses Repos ist sie im Energie-Dashboard (Gerät „Rocky Station“), im Tab „Licht & Steckdosen“ (Küche) und im Diagramm „Küche“ unter „Strom & Räume“ eingetragen.
 
 ## Dashboard
 
