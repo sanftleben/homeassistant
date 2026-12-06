@@ -91,7 +91,8 @@ rocky_reinigen:
           target:
             entity_id: "{{ vacuum }}"
           data:
-            fan_speed: max
+            # Esstisch gets crumbs, so use the strongest level (max_plus) there.
+            fan_speed: "{{ 'max_plus' if ziel == 'esstisch' else 'max' }}"
     - if: "{{ modus != 'saugen' }}"
       then:
         - action: select.select_option
