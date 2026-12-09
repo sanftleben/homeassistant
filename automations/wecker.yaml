@@ -72,6 +72,8 @@
       default:
         # Without the routine there is no music, so keep the Alexa alarm.
         - condition: "{{ expand(routine) | count > 0 }}"
+        # A routine press in the last 10 min means this is the fallback alarm set below: let it ring.
+        - condition: "{{ now().timestamp() - as_timestamp(states(routine), 0) > 600 }}"
         # Alexa answers the delete command aloud (mute/volume 0 do not help), so it happens right before the music.
         - action: media_player.volume_set
           target:
@@ -88,10 +90,22 @@
         - action: button.press
           target:
             entity_id: "{{ routine }}"
-        - wait_template: "{{ is_state(spotify, 'playing') }}"
+        - wait_template: "{{ is_state(echo, 'playing') }}"
           timeout: "00:01:00"
+        # No music although the Alexa alarm is gone: set a new Alexa alarm 1-2 min ahead as backup.
+        - if: "{{ not wait.completed }}"
+          then:
+            - variables:
+                fallback_ts: "{{ (now().timestamp() // 60 + 2) * 60 }}"
+            - action: alexa_devices.send_text_command
+              data:
+                device_id: "{{ device_id(echo) }}"
+                text_command: >-
+                  {% set minute = fallback_ts | timestamp_custom('%M') | int %}
+                  stelle einen Wecker auf {{ fallback_ts | timestamp_custom('%H') | int }} Uhr{{ ' ' ~ minute if minute else '' }}
+            - stop: Keine Musik, Alexa-Ersatzwecker gestellt
         # The routine starts with the playlist's first track; shuffle + skip makes it random.
-        - if: "{{ wait.completed }}"
+        - if: "{{ is_state(spotify, 'playing') }}"
           then:
             - action: media_player.shuffle_set
               target:
