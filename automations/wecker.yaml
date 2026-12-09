@@ -1,0 +1,117 @@
+# Wake-up from Alexa alarms (plain automation, automations.yaml list format). See docs/wecker.md.
+# The Alexa alarm itself is the input: HA reads sensor.echo_<room>_nachster_wecker and deletes the
+# Alexa alarm 15 s before it rings, so if HA cannot reach Alexa the normal alarm stays as backup.
+
+- id: "1794000000009"
+  alias: Wecker
+  description: Weckt mit Spotify statt Alexa-Weckton. Schlafzimmer zusätzlich mit Licht 1→15 % in den 3 Minuten davor. Lautstärke steigt in 5 Minuten von 5 auf 30 %. Wecker wie gewohnt per „Alexa, stell einen Wecker …“ stellen.
+  # parallel: alarms in both rooms at the same time must not wait for each other.
+  mode: parallel
+  triggers:
+    - trigger: time
+      at:
+        - entity_id: sensor.echo_schlafzimmer_nachster_wecker
+          offset: "-00:03:00"
+      id: licht_schlafzimmer
+    - trigger: time
+      at:
+        - entity_id: sensor.echo_schlafzimmer_nachster_wecker
+          offset: "-00:00:15"
+      id: musik_schlafzimmer
+    - trigger: time
+      at:
+        - entity_id: sensor.echo_kinderzimmer_nachster_wecker
+          offset: "-00:00:15"
+      id: musik_kinderzimmer
+  conditions:
+    - condition: state
+      entity_id: person.sebastian
+      state: home
+  variables:
+    room: "{{ trigger.id.split('_')[1] }}"
+    rooms:
+      schlafzimmer:
+        echo: media_player.echo_schlafzimmer_2
+        source: Echo Schlafzimmer
+        playlist: spotify:playlist:7ej8Sgu6PC8YnUhNL8JTvI
+      kinderzimmer:
+        echo: media_player.echo_kinderzimmer_2
+        source: Echo Kinderzimmer
+        playlist: spotify:playlist:2tIUn2pugQaqz8UQC08Rk0
+    echo: "{{ rooms[room].echo }}"
+    spotify: media_player.spotify_antivist
+    alarm_ts: "{{ as_timestamp(states('sensor.echo_' ~ room ~ '_nachster_wecker')) }}"
+  actions:
+    - choose:
+        - conditions: "{{ trigger.id.startswith('licht') }}"
+          sequence:
+            - condition: state
+              entity_id: light.licht_schlafzimmer
+              state: "off"
+            - action: light.turn_on
+              target:
+                entity_id: light.licht_schlafzimmer
+              data:
+                brightness_pct: 1
+            - delay: 2
+            - action: light.turn_on
+              target:
+                entity_id: light.licht_schlafzimmer
+              data:
+                brightness_pct: 15
+                transition: 180
+      default:
+        # Alexa answers the delete command aloud (mute/volume 0 do not help), so it happens right before the music.
+        - action: media_player.volume_set
+          target:
+            entity_id: "{{ echo }}"
+          data:
+            volume_level: 0.05
+        - action: alexa_devices.send_text_command
+          data:
+            device_id: "{{ device_id(echo) }}"
+            text_command: >-
+              {% set minute = alarm_ts | timestamp_custom('%M') | int %}
+              lösche den Wecker um {{ alarm_ts | timestamp_custom('%H') | int }} Uhr{{ ' ' ~ minute if minute else '' }}
+        - delay: "{{ [alarm_ts - as_timestamp(now()), 0] | max | int }}"
+        - action: media_player.select_source
+          target:
+            entity_id: "{{ spotify }}"
+          data:
+            source: "{{ rooms[room].source }}"
+        - action: media_player.shuffle_set
+          target:
+            entity_id: "{{ spotify }}"
+          data:
+            shuffle: true
+        - action: media_player.play_media
+          target:
+            entity_id: "{{ spotify }}"
+          data:
+            media_content_type: playlist
+            media_content_id: "{{ rooms[room].playlist }}"
+        - wait_template: "{{ is_state(spotify, 'playing') }}"
+          timeout: "00:01:00"
+          continue_on_timeout: false
+        # Spotify often starts a shuffled playlist with its first track; skipping once makes it random.
+        - action: media_player.media_next_track
+          target:
+            entity_id: "{{ spotify }}"
+        - action: media_player.volume_set
+          target:
+            entity_id: "{{ spotify }}"
+          data:
+            volume_level: 0.05
+        - repeat:
+            count: 10
+            sequence:
+              - delay: 30
+              # Stop raising once the music was stopped ("Alexa, stopp").
+              - condition: state
+                entity_id: media_player.spotify_antivist
+                state: playing
+              - action: media_player.volume_set
+                target:
+                  entity_id: "{{ spotify }}"
+                data:
+                  volume_level: "{{ (0.05 + 0.025 * repeat.index) | round(3) }}"
