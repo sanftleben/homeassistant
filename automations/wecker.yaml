@@ -34,6 +34,7 @@
     # Starting Spotify from HA directly fails while the Echo is idle in Spotify Connect.
     routine: "button.sebastian_sanftleben_gmail_com_wecken_{{ room }}"
     spotify: media_player.spotify_antivist
+    source: "Echo {{ room | capitalize }}"
     alarm_ts: "{{ as_timestamp(states('sensor.echo_' ~ room ~ '_nachster_wecker')) }}"
   actions:
     - choose:
@@ -90,8 +91,11 @@
         - action: button.press
           target:
             entity_id: "{{ routine }}"
-        - wait_template: "{{ is_state(echo, 'playing') }}"
-          timeout: "00:01:00"
+        # The routine only wakes Spotify up: Alexa sends its music to the group's preferred speaker
+        # (Echo Büro + Büro speakers), so playback is moved to the room's Echo below.
+        # HA polls Spotify every 30 s, so "playing" shows up with a delay.
+        - wait_template: "{{ is_state(spotify, 'playing') }}"
+          timeout: "00:01:15"
         # No music although the Alexa alarm is gone: set a new Alexa alarm 1-2 min ahead as backup.
         - if: "{{ not wait.completed }}"
           then:
@@ -104,20 +108,20 @@
                   {% set minute = fallback_ts | timestamp_custom('%M') | int %}
                   stelle einen Wecker auf {{ fallback_ts | timestamp_custom('%H') | int }} Uhr{{ ' ' ~ minute if minute else '' }}
             - stop: Keine Musik, Alexa-Ersatzwecker gestellt
+        - action: media_player.select_source
+          target:
+            entity_id: "{{ spotify }}"
+          data:
+            source: "{{ source }}"
         # The routine starts with the playlist's first track; shuffle + skip makes it random.
-        # HA polls Spotify every 30 s, so it reports playing well after the Echo does.
-        - wait_template: "{{ is_state(spotify, 'playing') }}"
-          timeout: "00:00:45"
-        - if: "{{ wait.completed }}"
-          then:
-            - action: media_player.shuffle_set
-              target:
-                entity_id: "{{ spotify }}"
-              data:
-                shuffle: true
-            - action: media_player.media_next_track
-              target:
-                entity_id: "{{ spotify }}"
+        - action: media_player.shuffle_set
+          target:
+            entity_id: "{{ spotify }}"
+          data:
+            shuffle: true
+        - action: media_player.media_next_track
+          target:
+            entity_id: "{{ spotify }}"
         - repeat:
             count: 10
             sequence:
