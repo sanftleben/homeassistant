@@ -33,7 +33,7 @@ Die Musik startet über Alexa-Routinen, die HA als Button sieht (`button.sebasti
 
 - **Bevorzugter Lautsprecher:** Alexa schickt Musik vom Echo Schlafzimmer an den Echo Büro (Büro-Lautsprecher, Steckdose `switch.lautsprecher_buro`), auch aus der Routine. Sind die Lautsprecher aus, spielt Alexa „lautlos“. Deshalb startet die Routine nur Spotify, und HA legt die Wiedergabe sofort per `select_source` auf den Echo des Raums um (geht nur, wenn Spotify schon aktiv ist).
 
-- **Licht Büro:** Die Automation `automation.licht_buro_an` würde das Weck-Licht ohne Präsenz sofort ausschalten. Sie wird deshalb ausgesetzt und wieder eingeschaltet, sobald der Präsenzsensor Büro anspringt, spätestens nach 30 min. Startet HA in dieser Zeit neu, bleibt sie aus bis zum nächsten Wecken.
+- **Licht Büro:** Die Automation `automation.licht_buro_an` würde das Weck-Licht ohne Präsenz sofort ausschalten. Sie wird deshalb ausgesetzt und wieder eingeschaltet, sobald der Präsenzsensor Büro 2 min am Stück an ist, spätestens nach 30 min (dann Licht aus, falls niemand erkannt wird). Startet HA in dieser Zeit neu, bleibt sie aus bis zum nächsten Wecken.
 
 - **Backup:** Erreicht HA Alexa nicht, wird der Alexa-Wecker nicht gelöscht und klingelt normal. Meldet der Echo 60 s nach dem Routinenstart keine Wiedergabe, stellt HA per Alexa einen Ersatzwecker 1–2 min später; den lässt die Automation klingeln (Routine wurde vor < 4 min gedrückt). Spielt der Echo „lautlos“ (siehe unten), greift das nicht.
 - **Bestätigung:** Alexa bestätigt das Löschen hörbar. Stummschalten und Lautstärke 0 unterdrücken das nicht, Löschen über einen anderen Echo geht nicht. Deshalb passiert es erst kurz vor der Musik.

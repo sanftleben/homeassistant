@@ -62,14 +62,23 @@
               data:
                 brightness_pct: 15
                 transition: 180
+            # Hand back to the Büro automation once someone is up: 2 min of presence, so a short blip
+            # from bed does not re-enable it (it would switch the light off 15 s after the next "off").
             - wait_for_trigger:
                 - trigger: state
                   entity_id: binary_sensor.prescence_buro_occupancy
                   to: "on"
+                  for: "00:02:00"
               timeout: "00:30:00"
             - action: automation.turn_on
               target:
                 entity_id: automation.licht_buro_an
+            # Nobody got up within 30 min: the Büro automation only reacts to changes, so switch off here.
+            - if: "{{ not wait.trigger and is_state('binary_sensor.prescence_buro_occupancy', 'off') }}"
+              then:
+                - action: light.turn_off
+                  target:
+                    entity_id: light.licht_schlafzimmer
       default:
         # Without the routine there is no music, so keep the Alexa alarm.
         - condition: "{{ expand(routine) | count > 0 }}"
