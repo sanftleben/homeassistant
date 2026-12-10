@@ -73,8 +73,9 @@
       default:
         # Without the routine there is no music, so keep the Alexa alarm.
         - condition: "{{ expand(routine) | count > 0 }}"
-        # A routine press in the last 10 min means this is the fallback alarm set below: let it ring.
-        - condition: "{{ now().timestamp() - as_timestamp(states(routine), 0) > 600 }}"
+        # A routine press in the last 4 min means this is the fallback alarm set below (it rings at most
+        # ~3.5 min after the press): let it ring.
+        - condition: "{{ now().timestamp() - as_timestamp(states(routine), 0) > 240 }}"
         # Alexa answers the delete command aloud (mute/volume 0 do not help), so it happens right before the music.
         - action: media_player.volume_set
           target:

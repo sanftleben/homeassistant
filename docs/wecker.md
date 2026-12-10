@@ -35,7 +35,7 @@ Die Musik startet über Alexa-Routinen, die HA als Button sieht (`button.sebasti
 
 - **Licht Büro:** Die Automation `automation.licht_buro_an` würde das Weck-Licht ohne Präsenz sofort ausschalten. Sie wird deshalb ausgesetzt und wieder eingeschaltet, sobald der Präsenzsensor Büro anspringt, spätestens nach 30 min. Startet HA in dieser Zeit neu, bleibt sie aus bis zum nächsten Wecken.
 
-- **Backup:** Erreicht HA Alexa nicht, wird der Alexa-Wecker nicht gelöscht und klingelt normal. Meldet der Echo 60 s nach dem Routinenstart keine Wiedergabe, stellt HA per Alexa einen Ersatzwecker 1–2 min später; den lässt die Automation klingeln (Routine wurde vor < 10 min gedrückt). Spielt der Echo „lautlos“ (siehe unten), greift das nicht.
+- **Backup:** Erreicht HA Alexa nicht, wird der Alexa-Wecker nicht gelöscht und klingelt normal. Meldet der Echo 60 s nach dem Routinenstart keine Wiedergabe, stellt HA per Alexa einen Ersatzwecker 1–2 min später; den lässt die Automation klingeln (Routine wurde vor < 4 min gedrückt). Spielt der Echo „lautlos“ (siehe unten), greift das nicht.
 - **Bestätigung:** Alexa bestätigt das Löschen hörbar. Stummschalten und Lautstärke 0 unterdrücken das nicht, Löschen über einen anderen Echo geht nicht. Deshalb passiert es erst kurz vor der Musik.
 - **Weckzeit ändern:** Nichts in HA anpassen – die Automation folgt dem Sensor.
 - **Wiederkehrende Wecker:** Ungetestet, ob „lösche den Wecker um 7 Uhr“ nur den nächsten oder die ganze Serie löscht.
