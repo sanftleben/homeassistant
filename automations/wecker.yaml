@@ -105,7 +105,10 @@
                   stelle einen Wecker auf {{ fallback_ts | timestamp_custom('%H') | int }} Uhr{{ ' ' ~ minute if minute else '' }}
             - stop: Keine Musik, Alexa-Ersatzwecker gestellt
         # The routine starts with the playlist's first track; shuffle + skip makes it random.
-        - if: "{{ is_state(spotify, 'playing') }}"
+        # HA polls Spotify every 30 s, so it reports playing well after the Echo does.
+        - wait_template: "{{ is_state(spotify, 'playing') }}"
+          timeout: "00:00:45"
+        - if: "{{ wait.completed }}"
           then:
             - action: media_player.shuffle_set
               target:
