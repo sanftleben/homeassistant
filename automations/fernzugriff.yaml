@@ -1,0 +1,21 @@
+# Alerts when Nabu Casa remote access is down (e.g. 2026-12-11: core 2026.12.1 was flagged
+# "Insecure Home Assistant" and the tunnel was refused). Telegram directly, since the user is
+# usually away when they notice the problem.
+
+- id: "1794000000010"
+  alias: Fernzugriff ausgefallen melden
+  description: Telegram-Nachricht, wenn der Nabu-Casa-Fernzugriff länger als 15 Minuten getrennt ist.
+  mode: single
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.remote_ui
+      to: "off"
+      for: "00:15:00"
+  actions:
+    - action: notify.send_message
+      target:
+        entity_id: notify.telegram_bot_5173158206_5148758302
+      data:
+        message: >-
+          Home Assistant ist seit 15 Minuten nicht von außen erreichbar (Nabu-Casa-Fernzugriff getrennt).
+          Häufige Ursache: Nabu Casa sperrt eine unsichere Core-Version – dann hilft ein Update.
