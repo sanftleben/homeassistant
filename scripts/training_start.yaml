@@ -1,10 +1,10 @@
-# Starts the training setup: Denon AVR on, Spotify input, playlist in shuffle mode.
+# Starts the training setup: Denon AVR on, Spotify input, playlist in shuffle mode, training sound profile.
 # Paste into the Home Assistant script editor (Edit in YAML). The script name is set when saving.
 alias: Training starten
 icon: mdi:dumbbell
 mode: single
 variables:
-  avr: media_player.denon_avr
+  avr: media_player.denon_avr_x1400h
   spotify: media_player.spotify_antivist
   # Name of the Denon as shown in Spotify Connect
   spotify_connect_device: Denon AVR-X1400H
@@ -40,3 +40,9 @@ sequence:
     data:
       media_content_type: playlist
       media_content_id: "{{ playlist_uri }}"
+  # Sound profile (more subwoofer), applied by automation "Receiver: Klangprofil anwenden"
+  - action: input_select.select_option
+    target:
+      entity_id: input_select.receiver_klangprofil
+    data:
+      option: Training

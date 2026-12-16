@@ -21,6 +21,10 @@ Personal Home Assistant blueprints and configuration snippets.
 | [open_window_notification_on_leave.yaml](automations/open_window_notification_on_leave.yaml) | [docs](docs/open_window_notification_on_leave.md) |
 | [lichtsteuerung.yaml](automations/lichtsteuerung.yaml) | [docs](docs/lichtsteuerung.md) |
 
+## Receiver
+
+Sound profiles (music, training, gaming, film), night mode and idle off for the Denon AVR-X1400H: [docs](docs/receiver.md).
+
 ## Rocky (vacuum)
 
 Scripts, schedule, notifications and dashboard for the Roborock Qrevo S Pro: [docs](docs/rocky.md).
