@@ -83,7 +83,7 @@ Zwischen Flur und Küche sowie zwischen Küche und Kinderzimmer hängt je ein Th
 
 ### Per Sprache
 
-`script.vorhange_offnen` („Vorhänge öffnen“, `scripts/vorhaenge.yaml`) öffnet beide Vorhänge. Es ist zusammen mit `cover.vorhang_flur` und `cover.vorhang_kinderzimmer` für Alexa freigegeben. Die Alexa-Routine „Sesam öffne dich“ startet das Skript (Szene „Vorhänge öffnen“). Einzeln geht „Alexa, öffne Vorhang Flur“.
+`script.vorhange_offnen` („Vorhänge öffnen“, `scripts/vorhaenge.yaml`) öffnet beide Vorhänge und schließt sie 5 Sekunden, nachdem beide offen sind, wieder (höchstens 1 Minute Warten aufs Öffnen; reinigt Rocky gerade, bleiben sie offen). Es ist zusammen mit `cover.vorhang_flur` und `cover.vorhang_kinderzimmer` für Alexa freigegeben. Die Alexa-Routine „Sesam öffne dich“ startet das Skript (Szene „Vorhänge öffnen“). Einzeln geht „Alexa, öffne Vorhang Flur“.
 
 ## Steckdose der Station
 

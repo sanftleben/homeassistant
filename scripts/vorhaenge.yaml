@@ -4,9 +4,22 @@
 
 vorhange_offnen:
   alias: Vorhänge öffnen
-  description: Öffnet die Vorhänge Flur und Kinderzimmer.
+  description: Öffnet die Vorhänge Flur und Kinderzimmer und schließt sie 5 Sekunden nach dem Öffnen wieder (nicht, während Rocky reinigt).
   icon: mdi:curtains
+  mode: restart
+  variables:
+    vorhaenge: [cover.vorhang_flur, cover.vorhang_kinderzimmer]
   sequence:
     - action: cover.open_cover
       target:
-        entity_id: [cover.vorhang_flur, cover.vorhang_kinderzimmer]
+        entity_id: "{{ vorhaenge }}"
+    - wait_template: "{{ vorhaenge | reject('is_state', 'open') | list | count == 0 }}"
+      timeout: "00:01:00"
+    - delay: "00:00:05"
+    # Rocky may need them open; "Rocky – Vorhänge schließen" closes them after the job.
+    - condition: state
+      entity_id: binary_sensor.qrevo_s_pro_series_reinigen
+      state: "off"
+    - action: cover.close_cover
+      target:
+        entity_id: "{{ vorhaenge }}"
