@@ -71,9 +71,11 @@
         date: "{{ now().date() }}"
 
 - id: "1794000000015"
-  alias: Rocky – Vorhang Kinderzimmer schließen
-  description: Schließt den Vorhang Kinderzimmer, wenn Rocky nach einer Reinigung wieder in der Station steht.
+  alias: Rocky – Vorhänge schließen
+  description: Schließt die Vorhänge Kinderzimmer und Flur, wenn Rocky nach einer Reinigung wieder in der Station steht.
   mode: single
+  variables:
+    vorhaenge: [cover.vorhang_kinderzimmer, cover.vorhang_flur]
   # "Reinigen" goes off ~15 s into the return trip and stays on during mid-job docking
   # (recharge, mop wash), so docked + not cleaning means the job is over.
   triggers:
@@ -92,15 +94,12 @@
     - condition: state
       entity_id: binary_sensor.qrevo_s_pro_series_reinigen
       state: "off"
-    - condition: not
-      conditions:
-        - condition: state
-          entity_id: cover.vorhang_kinderzimmer
-          state: closed
+    - condition: template
+      value_template: "{{ vorhaenge | reject('is_state', 'closed') | list | count > 0 }}"
   actions:
     - action: cover.close_cover
       target:
-        entity_id: cover.vorhang_kinderzimmer
+        entity_id: "{{ vorhaenge | reject('is_state', 'closed') | list }}"
 
 - id: "1794000000007"
   alias: Rocky – Benachrichtigungen

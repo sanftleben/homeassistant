@@ -57,8 +57,13 @@ rocky_reinigen:
     tiled: [fliesen, kuche, bad, flur]
     mop_intensity: "{{ 'high' if ziel in tiled else 'low' }}"
     mop_route: "{{ 'deep' if ziel in tiled else 'standard' }}"
-    # The Küche↔Kinderzimmer thermal curtain looks like a wall to Rocky's lidar.
-    kinderzimmer_vorhang: "{{ ziel != 'esstisch' and 4 in segments.get(ziel, []) }}"
+    # Thermal door curtains look like walls to Rocky's lidar. The dock is in the Küche:
+    # the Kinderzimmer is behind the Küche↔Kinderzimmer curtain, every room except
+    # Küche and Kinderzimmer (and the Esstisch zone) behind the Flur↔Küche curtain.
+    vorhaenge: >-
+      {% set s = [] if ziel == 'esstisch' else segments.get(ziel, []) %}
+      {{ (['cover.vorhang_kinderzimmer'] if 4 in s else [])
+         + (['cover.vorhang_flur'] if ziel == 'esstisch' or s | reject('in', [1, 4]) | list | count > 0 else []) }}
     # Status values in which a new job may be started.
     ready_states: [charging, charging_complete, idle, paused]
     problem: >-
@@ -82,12 +87,12 @@ rocky_reinigen:
             message: "{{ names.get(ziel, ziel) }} {{ labels.get(modus, modus) }} nicht gestartet: {{ problem | trim }}"
         - stop: Precondition failed
     # Start opening now; it takes ~15 s and runs while the settings below are applied.
-    - if: "{{ kinderzimmer_vorhang and not is_state('cover.vorhang_kinderzimmer', 'open') }}"
+    - if: "{{ vorhaenge | reject('is_state', 'open') | list | count > 0 }}"
       then:
         - action: cover.open_cover
           continue_on_error: true
           target:
-            entity_id: cover.vorhang_kinderzimmer
+            entity_id: "{{ vorhaenge | reject('is_state', 'open') | list }}"
     # cleaning mode bundles fan/water/route, so set it first and override afterwards.
     - action: select.select_option
       target:
@@ -115,16 +120,18 @@ rocky_reinigen:
           data:
             option: "{{ mop_route }}"
     # Start anyway if it stays shut: the other rooms still get cleaned.
-    - if: "{{ kinderzimmer_vorhang }}"
+    - if: "{{ vorhaenge | count > 0 }}"
       then:
-        - wait_template: "{{ is_state('cover.vorhang_kinderzimmer', 'open') }}"
+        - wait_template: "{{ vorhaenge | reject('is_state', 'open') | list | count == 0 }}"
           timeout: "00:01:00"
         - if: "{{ not wait.completed }}"
           then:
             - action: script.benachrichtigung
               data:
                 title: Rocky
-                message: Der Vorhang Kinderzimmer ist nicht aufgegangen. Rocky lässt das Kinderzimmer vermutlich aus.
+                message: >-
+                  Nicht aufgegangen: {{ vorhaenge | reject('is_state', 'open') | map('state_attr', 'friendly_name') | join(', ') }}.
+                  Rocky lässt die Räume dahinter vermutlich aus.
     # app_zoned_clean: [[x1, y1, x2, y2, passes]]; app_segment_clean: [{segments: [...]}].
     - action: vacuum.send_command
       continue_on_error: true
