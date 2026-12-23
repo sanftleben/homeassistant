@@ -1,0 +1,12 @@
+# Door curtains (SwitchBot Curtain 3, see docs/rocky.md#vorhänge).
+# scripts.yaml format. Exposed to Alexa as a scene; the Alexa routine
+# "Sesam öffne dich" runs it.
+
+vorhange_offnen:
+  alias: Vorhänge öffnen
+  description: Öffnet die Vorhänge Flur und Kinderzimmer.
+  icon: mdi:curtains
+  sequence:
+    - action: cover.open_cover
+      target:
+        entity_id: [cover.vorhang_flur, cover.vorhang_kinderzimmer]

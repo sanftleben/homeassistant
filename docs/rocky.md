@@ -81,6 +81,10 @@ Zwischen Flur und Küche sowie zwischen Küche und Kinderzimmer hängt je ein Th
 - `rocky_reinigen` öffnet vor dem Start die Vorhänge, die zwischen Station (Küche) und Ziel liegen: den Kinderzimmer-Vorhang, wenn das Ziel das Kinderzimmer enthält, und den Flur-Vorhang für alle Ziele außer Küche und Kinderzimmer. Es wartet bis zu 1 Minute. Geht einer nicht auf, kommt eine Nachricht und Rocky fährt trotzdem los.
 - `Rocky – Vorhänge schließen` schließt beide, wenn Rocky 1 Minute in der Station steht und nicht mehr reinigt. Zwischenstopps zum Laden oder Mopp-Waschen zählen nicht. Steht Rocky nach einem Fehler irgendwo in der Wohnung, bleiben sie offen. Außerdem schließt sie offene Vorhänge, wenn die Wohnung 15 Minuten leer ist (`zone.home` = 0). Reinigt Rocky gerade, wartet sie bis zum Ende des Auftrags.
 
+### Per Sprache
+
+`script.vorhange_offnen` („Vorhänge öffnen“, `scripts/vorhaenge.yaml`) öffnet beide Vorhänge. Es ist zusammen mit `cover.vorhang_flur` und `cover.vorhang_kinderzimmer` für Alexa freigegeben. Die Alexa-Routine „Sesam öffne dich“ startet das Skript (Szene „Vorhänge öffnen“). Einzeln geht „Alexa, öffne Vorhang Flur“.
+
 ## Steckdose der Station
 
 Die Ladestation hängt an `switch.steckdose_rocky` (Zigbee, Küche, mit Leistungsmessung). Die Steckdose ist bewusst nicht für Alexa und Assist freigegeben und schaltet in den Dashboards nicht per Tipp, damit Rocky nicht versehentlich ohne Strom ist. Nach einem Stromausfall stellt sie den letzten Zustand wieder her (`power_outage_memory: restore`). „Alles aus beim Verlassen“ schaltet sie nicht ab. Außerhalb dieses Repos ist sie im Energie-Dashboard (Gerät „Rocky Station“), im Tab „Licht & Steckdosen“ (Küche) und im Diagramm „Küche“ unter „Strom & Räume“ eingetragen.
