@@ -79,7 +79,7 @@ Die Zone wird per `vacuum.send_command` mit `app_zoned_clean` und `[[x1, y1, x2,
 Zwischen Flur und Küche sowie zwischen Küche und Kinderzimmer hängt je ein Thermovorhang, den Rocky als Wand sieht. Je ein SwitchBot Curtain 3 (Stangenversion, Akku) öffnet sie: `cover.vorhang_flur` und `cover.vorhang_kinderzimmer`, lokal per Bluetooth über die SwitchBot-Integration, ohne Hub. Das eingebaute Bluetooth des HA-Pi reicht nicht bis dorthin, deshalb empfängt sie der ESPHome-Bluetooth-Proxy in der Küche (`Bluetooth Proxy 8c7ab8`). Kalibriert werden die Motoren in der SwitchBot-App.
 
 - `rocky_reinigen` öffnet vor dem Start die Vorhänge, die zwischen Station (Küche) und Ziel liegen: den Kinderzimmer-Vorhang, wenn das Ziel das Kinderzimmer enthält, und den Flur-Vorhang für alle Ziele außer Küche und Kinderzimmer. Es wartet bis zu 1 Minute. Geht einer nicht auf, kommt eine Nachricht und Rocky fährt trotzdem los.
-- `Rocky – Vorhänge schließen` schließt beide, wenn Rocky 1 Minute in der Station steht und nicht mehr reinigt. Zwischenstopps zum Laden oder Mopp-Waschen zählen nicht. Steht Rocky nach einem Fehler irgendwo in der Wohnung, bleiben sie offen.
+- `Rocky – Vorhänge schließen` schließt beide, wenn Rocky 1 Minute in der Station steht und nicht mehr reinigt. Zwischenstopps zum Laden oder Mopp-Waschen zählen nicht. Steht Rocky nach einem Fehler irgendwo in der Wohnung, bleiben sie offen. Außerdem schließt sie offene Vorhänge, wenn die Wohnung 15 Minuten leer ist (`zone.home` = 0). Reinigt Rocky gerade, wartet sie bis zum Ende des Auftrags.
 
 ## Steckdose der Station
 

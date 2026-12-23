@@ -72,7 +72,7 @@
 
 - id: "1794000000015"
   alias: Rocky – Vorhänge schließen
-  description: Schließt die Vorhänge Kinderzimmer und Flur, wenn Rocky nach einer Reinigung wieder in der Station steht.
+  description: Schließt die Vorhänge Kinderzimmer und Flur, wenn Rocky nach einer Reinigung wieder in der Station steht, und wenn die Wohnung 15 Minuten leer ist (außer Rocky reinigt gerade).
   mode: single
   variables:
     vorhaenge: [cover.vorhang_kinderzimmer, cover.vorhang_flur]
@@ -87,6 +87,12 @@
       entity_id: binary_sensor.qrevo_s_pro_series_reinigen
       to: "off"
       for: "00:01:00"
+    # Leaving: 15 min, so a "Schlafzimmer beim Verlassen" run (starts at 10 min) is
+    # already underway and blocks this via the conditions; its end closes them instead.
+    - trigger: numeric_state
+      entity_id: zone.home
+      below: 1
+      for: "00:15:00"
   conditions:
     - condition: state
       entity_id: vacuum.qrevo_s_pro_series
