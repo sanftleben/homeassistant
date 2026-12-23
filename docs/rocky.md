@@ -74,6 +74,13 @@ Die Zone wird per `vacuum.send_command` mit `app_zoned_clean` und `[[x1, y1, x2,
 
 „Staubbeutel voll“ meldet die Roborock-Integration nicht, dafür gibt es keine Entität.
 
+## Vorhang Kinderzimmer
+
+Zwischen Küche und Kinderzimmer hängt ein Thermovorhang, den Rocky als Wand sieht. Ein SwitchBot Curtain 3 (Stangenversion, Akku) öffnet ihn: `cover.vorhang_kinderzimmer`, lokal per Bluetooth über die SwitchBot-Integration, ohne Hub. Das eingebaute Bluetooth des HA-Pi reicht nicht bis dorthin, deshalb empfängt ihn der ESPHome-Bluetooth-Proxy in der Küche (`Bluetooth Proxy 8c7ab8`). Kalibriert wird der Motor in der SwitchBot-App.
+
+- `rocky_reinigen` öffnet den Vorhang, wenn das Ziel das Kinderzimmer enthält (`kinderzimmer`, `wohnung`), und wartet bis zu 1 Minute darauf. Geht er nicht auf, kommt eine Nachricht und Rocky fährt trotzdem los.
+- `Rocky – Vorhang Kinderzimmer schließen` schließt ihn, wenn Rocky 1 Minute in der Station steht und nicht mehr reinigt. Zwischenstopps zum Laden oder Mopp-Waschen zählen nicht. Steht Rocky nach einem Fehler irgendwo in der Wohnung, bleibt der Vorhang offen.
+
 ## Steckdose der Station
 
 Die Ladestation hängt an `switch.steckdose_rocky` (Zigbee, Küche, mit Leistungsmessung). Die Steckdose ist bewusst nicht für Alexa und Assist freigegeben und schaltet in den Dashboards nicht per Tipp, damit Rocky nicht versehentlich ohne Strom ist. Nach einem Stromausfall stellt sie den letzten Zustand wieder her (`power_outage_memory: restore`). „Alles aus beim Verlassen“ schaltet sie nicht ab. Außerhalb dieses Repos ist sie im Energie-Dashboard (Gerät „Rocky Station“), im Tab „Licht & Steckdosen“ (Küche) und im Diagramm „Küche“ unter „Strom & Räume“ eingetragen.

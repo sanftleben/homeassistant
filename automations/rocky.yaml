@@ -70,6 +70,38 @@
       data:
         date: "{{ now().date() }}"
 
+- id: "1794000000015"
+  alias: Rocky – Vorhang Kinderzimmer schließen
+  description: Schließt den Vorhang Kinderzimmer, wenn Rocky nach einer Reinigung wieder in der Station steht.
+  mode: single
+  # "Reinigen" goes off ~15 s into the return trip and stays on during mid-job docking
+  # (recharge, mop wash), so docked + not cleaning means the job is over.
+  triggers:
+    - trigger: state
+      entity_id: vacuum.qrevo_s_pro_series
+      to: docked
+      for: "00:01:00"
+    - trigger: state
+      entity_id: binary_sensor.qrevo_s_pro_series_reinigen
+      to: "off"
+      for: "00:01:00"
+  conditions:
+    - condition: state
+      entity_id: vacuum.qrevo_s_pro_series
+      state: docked
+    - condition: state
+      entity_id: binary_sensor.qrevo_s_pro_series_reinigen
+      state: "off"
+    - condition: not
+      conditions:
+        - condition: state
+          entity_id: cover.vorhang_kinderzimmer
+          state: closed
+  actions:
+    - action: cover.close_cover
+      target:
+        entity_id: cover.vorhang_kinderzimmer
+
 - id: "1794000000007"
   alias: Rocky – Benachrichtigungen
   description: Meldet Reinigung fertig, Fehler, Frischwasser leer, Schmutzwasser voll und Station ohne Strom über script.benachrichtigung.
