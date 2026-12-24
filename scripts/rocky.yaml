@@ -57,13 +57,14 @@ rocky_reinigen:
     tiled: [fliesen, kuche, bad, flur]
     mop_intensity: "{{ 'high' if ziel in tiled else 'low' }}"
     mop_route: "{{ 'deep' if ziel in tiled else 'standard' }}"
-    # Thermal door curtains look like walls to Rocky's lidar. The dock is in the Küche:
-    # the Kinderzimmer is behind the Küche↔Kinderzimmer curtain, every room except
-    # Küche and Kinderzimmer (and the Esstisch zone) behind the Flur↔Küche curtain.
+    # Thermal door curtains look like walls to Rocky's lidar. The dock is in the Küche.
+    # Rocky reaches Kinderzimmer, Wohnzimmer (incl. Esstisch) and Schlafzimmer through
+    # the Küche↔Kinderzimmer curtain, Flur and Bad through the Flur↔Küche curtain
+    # (room sequence of a Wohnung run, 2026-12-24).
     vorhaenge: >-
-      {% set s = [] if ziel == 'esstisch' else segments.get(ziel, []) %}
-      {{ (['cover.vorhang_kinderzimmer'] if 4 in s else [])
-         + (['cover.vorhang_flur'] if ziel == 'esstisch' or s | reject('in', [1, 4]) | list | count > 0 else []) }}
+      {% set s = [3] if ziel == 'esstisch' else segments.get(ziel, []) %}
+      {{ (['cover.vorhang_kinderzimmer'] if s | select('in', [3, 4, 5]) | list | count > 0 else [])
+         + (['cover.vorhang_flur'] if s | select('in', [2, 6]) | list | count > 0 else []) }}
     # Status values in which a new job may be started.
     ready_states: [charging, charging_complete, idle, paused]
     problem: >-
