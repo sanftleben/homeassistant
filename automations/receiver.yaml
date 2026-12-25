@@ -78,8 +78,8 @@
     avr: media_player.denon_avr_x1400h
     # sub/dialog: 50 = 0 dB, 2 steps = 1 dB. Quoted ON/OFF, since YAML would turn them into booleans.
     profiles:
-      Musik: { mode: STEREO, sub: 50, dynvol: "OFF" }
-      Training: { mode: STEREO, sub: 58, dynvol: "OFF" }
+      Musik: { mode: STEREO, sub: 52, dynvol: "OFF" }
+      Training: { mode: STEREO, sub: 52, dynvol: "OFF" }
       Zocken: { mode: GAME, sub: 54, dynvol: "OFF", dialog: 50, cinema: "OFF" }
       Film: { mode: MOVIE, sub: 52, dynvol: "OFF", dialog: 52, cinema: "ON" }
     p: "{{ profiles.get(states('input_select.receiver_klangprofil')) }}"

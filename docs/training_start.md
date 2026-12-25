@@ -9,7 +9,7 @@ Script, das den Denon AVR einschaltet, auf Spotify umschaltet und die Playlist "
 3. Spotify-Ausgabe auf das Spotify-Connect-Gerät des Denon legen
 4. Shuffle aktivieren
 5. Playlist abspielen
-6. Klangprofil **Training** setzen (+4 dB Subwoofer, siehe [Receiver](receiver.md))
+6. Klangprofil **Training** setzen (siehe [Receiver](receiver.md))
 
 ## Installation
 
