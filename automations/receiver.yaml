@@ -80,7 +80,7 @@
     profiles:
       Musik: { mode: STEREO, sub: 52, dynvol: "OFF" }
       Training: { mode: STEREO, sub: 52, dynvol: "OFF" }
-      Zocken: { mode: GAME, sub: 54, dynvol: "OFF", dialog: 50, cinema: "OFF" }
+      Zocken: { mode: GAME, sub: 52, dynvol: "OFF", dialog: 50, cinema: "OFF" }
       Film: { mode: MOVIE, sub: 52, dynvol: "OFF", dialog: 52, cinema: "ON" }
     p: "{{ profiles.get(states('input_select.receiver_klangprofil')) }}"
     night: "{{ now().hour >= 22 or now().hour < 7 }}"

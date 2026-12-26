@@ -12,7 +12,7 @@ Klangprofile, Nachtmodus, Lautstärke-Limit und Leerlauf-Abschaltung für den De
 |---|---|---|---|---|---|---|
 | Musik | Eingang NET, Bluetooth usw. | Stereo | +1 dB | aus | – | – |
 | Training | Skript „Training starten“ | Stereo | +1 dB | aus | – | – |
-| Zocken | TV Audio/Game + PS5 an | Game (Neural:X) | +2 dB | aus | 0 dB | aus |
+| Zocken | TV Audio/Game + PS5 an | Game (Neural:X) | +1 dB | aus | 0 dB | aus |
 | Film | TV Audio/Game ohne PS5 | Movie (Dolby Surround) | +1 dB | aus | +1 dB | an |
 
 **Nachtmodus 22–7 Uhr:** Dynamic Volume stark, Dialoge +4 dB zusätzlich, Lautstärke max. −35 dB. Die Subwoofer-Steckdose schaltet ab 22 Uhr ohnehin „Subwoofer aus“ ab.
