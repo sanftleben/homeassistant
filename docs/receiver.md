@@ -13,9 +13,9 @@ Klangprofile, Nachtmodus, Lautstärke-Limit und Leerlauf-Abschaltung für den De
 | Musik | Eingang NET, Bluetooth usw. | Stereo | +1 dB | aus | – | – |
 | Training | Skript „Training starten“ | Stereo | +1 dB | aus | – | – |
 | Zocken | TV Audio/Game + PS5 an | Game (Neural:X) | +1 dB | aus | 0 dB | aus |
-| Film | TV Audio/Game ohne PS5 | Movie (Dolby Surround) | +1 dB | aus | +1 dB | an |
+| Film | TV Audio/Game ohne PS5 | Movie (Dolby Surround) | 0 dB | aus | +1 dB | an |
 
-**Nachtmodus 22–7 Uhr:** Dynamic Volume stark, Dialoge +4 dB zusätzlich, Lautstärke max. −35 dB. Die Subwoofer-Steckdose schaltet ab 22 Uhr ohnehin „Subwoofer aus“ ab.
+**Nachtmodus 22–7 Uhr:** Dynamic Volume stark, Dialoge +4 dB zusätzlich, Lautstärke max. −35 dB (nicht, wenn der Fernseher schon vor 22 Uhr lief). Die Subwoofer-Steckdose schaltet ab 22 Uhr ohnehin „Subwoofer aus“ ab.
 
 Training bleibt stehen, solange der Eingang NET ist. Beim Ausschalten springt das Profil auf `Aus`.
 
@@ -25,7 +25,8 @@ Training bleibt stehen, solange der Eingang NET ist. Beim Ausschalten springt da
 |---|---|
 | Receiver: Klangprofil wählen | wählt das Profil nach Eingang und PS5 |
 | Receiver: Klangprofil anwenden | sendet die Denon-Befehle (auch um 22 und 7 Uhr und nach jedem Decoder-Wechsel) |
-| Receiver: Nachts Lautstärke begrenzen | 22–7 Uhr max. −35 dB |
+| Receiver: Nachts Lautstärke begrenzen | 22–7 Uhr max. −35 dB, außer der Fernseher lief schon vor 22 Uhr |
+| Receiver: Startlautstärke | nach dem Einschalten Lautstärke 35 (= −45 dB) |
 | Receiver: Bei Leerlauf ausschalten | aus nach 30 min ohne TV, PS5 oder Spotify auf dem Denon |
 
 ## Denon-Eigenheiten (getestet 2026-12-16)

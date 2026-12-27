@@ -81,7 +81,7 @@
       Musik: { mode: STEREO, sub: 52, dynvol: "OFF" }
       Training: { mode: STEREO, sub: 52, dynvol: "OFF" }
       Zocken: { mode: GAME, sub: 52, dynvol: "OFF", dialog: 50, cinema: "OFF" }
-      Film: { mode: MOVIE, sub: 52, dynvol: "OFF", dialog: 52, cinema: "ON" }
+      Film: { mode: MOVIE, sub: 50, dynvol: "OFF", dialog: 52, cinema: "ON" }
     p: "{{ profiles.get(states('input_select.receiver_klangprofil')) }}"
     night: "{{ now().hour >= 22 or now().hour < 7 }}"
     commands: >-
@@ -138,7 +138,7 @@
 
 - id: "1794000000013"
   alias: "Receiver: Nachts Lautstärke begrenzen"
-  description: Begrenzt die Lautstärke zwischen 22 und 7 Uhr auf -35 dB.
+  description: Begrenzt die Lautstärke zwischen 22 und 7 Uhr auf -35 dB, außer der Fernseher lief schon vor 22 Uhr.
   mode: single
   triggers:
     - trigger: state
@@ -153,6 +153,13 @@
     # 0.45 = -35 dB on the Denon (volume_level = (dB + 80) / 100)
     - condition: template
       value_template: "{{ (state_attr('media_player.denon_avr_x1400h', 'volume_level') or 0) > 0.45 }}"
+    # Leave a TV session that started before 22:00 alone (no volume jump mid-film).
+    # shortcut: if the TV entity flaps to unavailable and back, the session counts as new and gets capped.
+    - condition: template
+      value_template: >-
+        {% set tv = states.media_player.wohnzimmer_fernseher %}
+        {% set night_start = today_at('22:00') if now().hour >= 22 else today_at('22:00') - timedelta(days=1) %}
+        {{ not (tv is not none and tv.state == 'on' and tv.last_changed < night_start) }}
   actions:
     - action: media_player.volume_set
       target:
@@ -179,3 +186,27 @@
     - action: media_player.turn_off
       target:
         entity_id: media_player.denon_avr_x1400h
+
+- id: "1794000000016"
+  alias: "Receiver: Startlautstärke"
+  description: Setzt die Lautstärke nach dem Einschalten auf 35 (Anzeige am Receiver, = -45 dB).
+  mode: restart
+  triggers:
+    - trigger: state
+      entity_id: media_player.denon_avr_x1400h
+      from: "off"
+      to: "on"
+  actions:
+    # The AVR ignores volume commands for ~10 s after power-on (measured: +1 s ignored, +12 s ok).
+    - delay: 12
+    - repeat:
+        count: 2
+        sequence:
+          - condition: template
+            value_template: "{{ state_attr('media_player.denon_avr_x1400h', 'volume_level') != 0.35 }}"
+          - action: media_player.volume_set
+            target:
+              entity_id: media_player.denon_avr_x1400h
+            data:
+              volume_level: 0.35
+          - delay: 5
