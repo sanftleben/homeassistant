@@ -1,4 +1,5 @@
-# Sound profiles for the Denon AVR-X1400H (Wohnzimmer), plus night volume cap and idle off.
+# Sound profiles for the Denon AVR-X1400H (Wohnzimmer), plus start volume and idle off.
+# No night mode here: the existing HA automations "Subwoofer an"/"Subwoofer aus" switch the sub plug (off 22-7).
 # Needs the helper input_select.receiver_klangprofil (options: Aus, Musik, Training, Zocken, Film).
 # Raw Denon commands go through denonavr.get_command; all of them were verified via telnet on 2026-12-16.
 # Dialog level and Cinema EQ only take effect in surround modes, so the sound mode is sent first.
@@ -39,7 +40,7 @@
 
 - id: "1794000000012"
   alias: "Receiver: Klangprofil anwenden"
-  description: Stellt Klangmodus, Subwoofer, Dynamic Volume, Dialog-Level und Cinema EQ ein, auch erneut nach jedem Decoder-Wechsel. 22–7 Uhr Nachtmodus (starke Dynamik-Kompression, Dialoge +4 dB).
+  description: Stellt Klangmodus, Subwoofer, Dynamic Volume, Dialog-Level und Cinema EQ ein, auch erneut nach jedem Decoder-Wechsel.
   mode: restart
   triggers:
     - trigger: state
@@ -69,11 +70,6 @@
         {{ is_state('media_player.spotify_antivist', 'playing')
            and is_state_attr('media_player.spotify_antivist', 'source', 'Denon AVR-X1400H') }}
       for: "00:00:05"
-    - trigger: time
-      id: uhrzeit
-      at:
-        - "22:00:00"
-        - "07:00:00"
   variables:
     avr: media_player.denon_avr_x1400h
     # sub/dialog: 50 = 0 dB, 2 steps = 1 dB. Quoted ON/OFF, since YAML would turn them into booleans.
@@ -83,11 +79,10 @@
       Zocken: { mode: GAME, sub: 52, dynvol: "OFF", dialog: 50, cinema: "OFF" }
       Film: { mode: MOVIE, sub: 50, dynvol: "OFF", dialog: 52, cinema: "ON" }
     p: "{{ profiles.get(states('input_select.receiver_klangprofil')) }}"
-    night: "{{ now().hour >= 22 or now().hour < 7 }}"
     commands: >-
-      {% set c = ['PSDYNVOL ' ~ ('HEV' if night else p.dynvol)] %}
+      {% set c = ['PSDYNVOL ' ~ p.dynvol] %}
       {% if p.dialog is defined %}
-        {% set c = c + ['PSDIL ON', 'PSDIL ' ~ (p.dialog + 8 if night else p.dialog), 'PSCINEMA EQ.' ~ p.cinema] %}
+        {% set c = c + ['PSDIL ON', 'PSDIL ' ~ p.dialog, 'PSCINEMA EQ.' ~ p.cinema] %}
       {% endif %}
       {{ c }}
   conditions:
@@ -103,9 +98,7 @@
           data:
             command: "/goform/formiPhoneAppDirect.xml?MS{{ p.mode }}"
     # After a mode change the AVR drops commands and resets the sub level for a few seconds (3 s was too short, 8 s measured ok).
-    - if: "{{ trigger.id != 'uhrzeit' }}"
-      then:
-        - delay: 8
+    - delay: 8
     - repeat:
         for_each: "{{ commands }}"
         sequence:
@@ -135,37 +128,6 @@
             data:
               command: "/goform/formiPhoneAppDirect.xml?PSSWL%20{{ p.sub }}"
           - delay: 15
-
-- id: "1794000000013"
-  alias: "Receiver: Nachts Lautstärke begrenzen"
-  description: Begrenzt die Lautstärke zwischen 22 und 7 Uhr auf -35 dB, außer der Fernseher lief schon vor 22 Uhr.
-  mode: single
-  triggers:
-    - trigger: state
-      entity_id: media_player.denon_avr_x1400h
-      attribute: volume_level
-    - trigger: time
-      at: "22:00:00"
-  conditions:
-    - condition: time
-      after: "22:00:00"
-      before: "07:00:00"
-    # 0.45 = -35 dB on the Denon (volume_level = (dB + 80) / 100)
-    - condition: template
-      value_template: "{{ (state_attr('media_player.denon_avr_x1400h', 'volume_level') or 0) > 0.45 }}"
-    # Leave a TV session that started before 22:00 alone (no volume jump mid-film).
-    # shortcut: if the TV entity flaps to unavailable and back, the session counts as new and gets capped.
-    - condition: template
-      value_template: >-
-        {% set tv = states.media_player.wohnzimmer_fernseher %}
-        {% set night_start = today_at('22:00') if now().hour >= 22 else today_at('22:00') - timedelta(days=1) %}
-        {{ not (tv is not none and tv.state == 'on' and tv.last_changed < night_start) }}
-  actions:
-    - action: media_player.volume_set
-      target:
-        entity_id: media_player.denon_avr_x1400h
-      data:
-        volume_level: 0.45
 
 - id: "1794000000014"
   alias: "Receiver: Bei Leerlauf ausschalten"

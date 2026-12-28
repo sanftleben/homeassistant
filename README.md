@@ -23,7 +23,7 @@ Personal Home Assistant blueprints and configuration snippets.
 
 ## Receiver
 
-Sound profiles (music, training, gaming, film), night mode and idle off for the Denon AVR-X1400H: [docs](docs/receiver.md).
+Sound profiles (music, training, gaming, film), start volume and idle off for the Denon AVR-X1400H: [docs](docs/receiver.md).
 
 ## Rocky (vacuum)
 
