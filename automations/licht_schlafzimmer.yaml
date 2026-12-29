@@ -1,0 +1,26 @@
+# The Schlafzimmer light (OSRAM A60 via Zigbee2MQTT) restores its last brightness when switched on.
+# This dims it to 1 % whenever it is switched on manually (Alexa, app, dashboard, Z2M).
+# Automations that turn it on (Wecker ramp, "Licht Büro an" blueprint) are left alone: they set their own brightness.
+
+- id: "1794000000017"
+  alias: "Licht Schlafzimmer: beim Einschalten 1 %"
+  description: Dimmt das Schlafzimmerlicht auf 1 %, wenn es von Hand eingeschaltet wird. Heller stellen geht danach manuell oder per Automation.
+  mode: single
+  triggers:
+    - trigger: state
+      entity_id: light.licht_schlafzimmer
+      from: "off"
+      to: "on"
+  conditions:
+    # A parent context means the turn-on came from an automation or script.
+    - condition: template
+      value_template: "{{ trigger.to_state.context.parent_id is none }}"
+    # 1 % = brightness 3 of 255
+    - condition: template
+      value_template: "{{ (state_attr('light.licht_schlafzimmer', 'brightness') or 0) > 3 }}"
+  actions:
+    - action: light.turn_on
+      target:
+        entity_id: light.licht_schlafzimmer
+      data:
+        brightness_pct: 1

@@ -25,6 +25,10 @@ Personal Home Assistant blueprints and configuration snippets.
 
 Sound profiles (music, training, gaming, film), start volume and idle off for the Denon AVR-X1400H: [docs](docs/receiver.md).
 
+## Licht Schlafzimmer
+
+The Schlafzimmer light always starts at 1 % when switched on manually: [automations/licht_schlafzimmer.yaml](automations/licht_schlafzimmer.yaml). The "Licht Büro an" blueprint automation (HA only) uses 1 % in all time profiles.
+
 ## Rocky (vacuum)
 
 Scripts, schedule, notifications and dashboard for the Roborock Qrevo S Pro: [docs](docs/rocky.md).
