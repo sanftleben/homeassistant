@@ -40,15 +40,14 @@
 
 - id: "1794000000012"
   alias: "Receiver: Klangprofil anwenden"
-  description: Stellt Klangmodus, Subwoofer, Dynamic Volume, Dialog-Level und Cinema EQ ein, auch erneut nach jedem Decoder-Wechsel.
+  description: Stellt Klangmodus, Dynamic Volume, Dialog-Level und Cinema EQ ein, auch erneut nach jedem Eingangs- und Decoder-Wechsel. Den Subwoofer-Pegel fasst sie nicht an.
   mode: restart
   triggers:
     - trigger: state
       id: auswahl
       entity_id: input_select.receiver_klangprofil
       to: ~
-    # Every input or decoder/sound mode change (also our own MS command, or PCM -> Dolby in a film)
-    # resets the subwoofer level to OFF/50, so re-apply after it.
+    # Re-apply after input or decoder changes (e.g. PCM -> Dolby in a film); the AVR keeps some values per mode.
     - trigger: state
       id: reset
       entity_id: media_player.denon_avr_x1400h
@@ -57,27 +56,15 @@
       id: reset
       entity_id: media_player.denon_avr_x1400h
       attribute: source
-    # Without an audio signal (e.g. TV Audio while the TV boots) the AVR rejects the sub level,
-    # so apply again once a source actually starts.
-    - trigger: state
-      id: reset
-      entity_id: media_player.wohnzimmer_fernseher
-      to: "on"
-      for: "00:00:20"
-    - trigger: template
-      id: reset
-      value_template: >-
-        {{ is_state('media_player.spotify_antivist', 'playing')
-           and is_state_attr('media_player.spotify_antivist', 'source', 'Denon AVR-X1400H') }}
-      for: "00:00:05"
   variables:
     avr: media_player.denon_avr_x1400h
-    # sub/dialog: 50 = 0 dB, 2 steps = 1 dB. Quoted ON/OFF, since YAML would turn them into booleans.
+    # Subwoofer level is deliberately not set (user decision 2026-12-30).
+    # dialog: 50 = 0 dB, 2 steps = 1 dB. Quoted ON/OFF, since YAML would turn them into booleans.
     profiles:
-      Musik: { mode: STEREO, sub: 52, dynvol: "OFF" }
-      Training: { mode: STEREO, sub: 52, dynvol: "OFF" }
-      Zocken: { mode: GAME, sub: 52, dynvol: "OFF", dialog: 50, cinema: "OFF" }
-      Film: { mode: MOVIE, sub: 50, dynvol: "OFF", dialog: 52, cinema: "ON" }
+      Musik: { mode: STEREO, dynvol: "OFF" }
+      Training: { mode: STEREO, dynvol: "OFF" }
+      Zocken: { mode: GAME, dynvol: "OFF", dialog: 50, cinema: "OFF" }
+      Film: { mode: MOVIE, dynvol: "OFF", dialog: 52, cinema: "ON" }
     p: "{{ profiles.get(states('input_select.receiver_klangprofil')) }}"
     commands: >-
       {% set c = ['PSDYNVOL ' ~ p.dynvol] %}
@@ -97,7 +84,7 @@
             entity_id: "{{ avr }}"
           data:
             command: "/goform/formiPhoneAppDirect.xml?MS{{ p.mode }}"
-    # After a mode change the AVR drops commands and resets the sub level for a few seconds (3 s was too short, 8 s measured ok).
+    # After a mode change the AVR drops commands for a few seconds (3 s was too short, 8 s measured ok).
     - delay: 8
     - repeat:
         for_each: "{{ commands }}"
@@ -107,27 +94,8 @@
               entity_id: "{{ avr }}"
             data:
               command: "/goform/formiPhoneAppDirect.xml?{{ repeat.item | urlencode }}"
-          # The sub level reset after PSDYNVOL happens with a delay, so wait before sending more.
-          - delay:
-              milliseconds: "{{ 3000 if repeat.item.startswith('PSDYNVOL') else 500 }}"
-    # Sub level last, 3 times 15 s apart: every PSDYNVOL (even unchanged) resets it, and after
-    # power-on the AVR silently ignores it for a while. PSSWL itself resets nothing.
-    - repeat:
-        count: 3
-        sequence:
-          - action: denonavr.get_command
-            target:
-              entity_id: "{{ avr }}"
-            data:
-              command: "/goform/formiPhoneAppDirect.xml?PSSWL%20ON"
           - delay:
               milliseconds: 500
-          - action: denonavr.get_command
-            target:
-              entity_id: "{{ avr }}"
-            data:
-              command: "/goform/formiPhoneAppDirect.xml?PSSWL%20{{ p.sub }}"
-          - delay: 15
 
 - id: "1794000000014"
   alias: "Receiver: Bei Leerlauf ausschalten"

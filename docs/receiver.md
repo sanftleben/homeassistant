@@ -8,12 +8,14 @@ Klangprofile, Startlautstärke und Leerlauf-Abschaltung für den Denon im Wohnzi
 
 ## Profile
 
-| Profil | Wann | Klangmodus | Subwoofer | Dynamic Volume | Dialog | Cinema EQ |
-|---|---|---|---|---|---|---|
-| Musik | Eingang NET, Bluetooth usw. | Stereo | +1 dB | aus | – | – |
-| Training | Skript „Training starten“ | Stereo | +1 dB | aus | – | – |
-| Zocken | TV Audio/Game + PS5 an | Game (Neural:X) | +1 dB | aus | 0 dB | aus |
-| Film | TV Audio/Game ohne PS5 | Movie (Dolby Surround) | 0 dB | aus | +1 dB | an |
+| Profil | Wann | Klangmodus | Dynamic Volume | Dialog | Cinema EQ |
+|---|---|---|---|---|---|
+| Musik | Eingang NET, Bluetooth usw. | Stereo | aus | – | – |
+| Training | Skript „Training starten“ | Stereo | aus | – | – |
+| Zocken | TV Audio/Game + PS5 an | Game (Neural:X) | aus | 0 dB | aus |
+| Film | TV Audio/Game ohne PS5 | Movie (Dolby Surround) | aus | +1 dB | an |
+
+Den Subwoofer-Pegel (SW-Pegel-Anpassung) setzt keine Automation; er bleibt so, wie er am Receiver eingestellt ist.
 
 Einen eigenen Nachtmodus gibt es nicht: Von 22 bis 7 Uhr schaltet die bestehende Automation „Subwoofer aus“ die Subwoofer-Steckdose ab, „Subwoofer an“ schaltet sie nur zwischen 7 und 22 Uhr ein. Klang und Lautstärke bleiben unverändert.
 
@@ -32,7 +34,8 @@ Training bleibt stehen, solange der Eingang NET ist. Beim Ausschalten springt da
 
 - Befehle laufen über `denonavr.get_command` (`/goform/formiPhoneAppDirect.xml?<Befehl>`), ohne Rückmeldung. Auslesen geht per Telnet: `(printf 'PSSWL ?\r'; sleep 2) | nc 192.168.8.160 23`.
 - Subwoofer-Pegel (`PSSWL`, 50 = 0 dB, 2 Schritte = 1 dB) wirkt nur nach `PSSWL ON`.
-- **Jeder** `PSDYNVOL`-Befehl und jeder Wechsel von Eingang oder Klangmodus/Decoder setzt den Subwoofer-Pegel auf `OFF/50` zurück, und zwar verzögert. Nach dem Einschalten und ohne Audiosignal (z. B. TV Audio, solange der Fernseher bootet) ignoriert der Receiver `PSSWL` ohne Rückmeldung; deshalb wird das Profil auch angewendet, sobald der Fernseher 20 s an ist oder Spotify auf dem Denon spielt. Daher: Klangmodus → 8 s warten → Dynamic Volume → 3 s warten → übrige Werte → Subwoofer zuletzt, 3× im Abstand von 15 s.
+- **Jeder** `PSDYNVOL`-Befehl und jeder Wechsel von Eingang oder Klangmodus/Decoder setzt den Subwoofer-Pegel auf `OFF/50` zurück, und zwar verzögert; ohne Audiosignal ignoriert der Receiver `PSSWL`. Deshalb (und auf Wunsch) automatisieren wir den Subwoofer-Pegel nicht.
+- Nach einem Wechsel des Klangmodus nimmt der Receiver ein paar Sekunden keine Befehle an (8 s Pause).
 - Dialog-Level (`PSDIL`) und Cinema EQ greifen nur in Surround-Modi, nicht in Stereo.
 - Übernahmefrequenzen (`SSCFRFRO 040` usw.) lassen sich setzen, werden aber nicht automatisiert (Lautsprecher-Setup).
 
